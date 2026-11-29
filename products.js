@@ -122,7 +122,7 @@ const ORAIMO_PRODUCTS = [
     categoryLabel: "Chargeurs Secteur",
     badge: "Éco",
     price: 1400,
-    image: "Charger kit oraimo EU OCW-1112E+C53 Black.jpg",
+    image: "Charger kit oraimo EU OCW-1112E+C53Black.jpg",
     tags: ["10W", "Câble Type-C"],
     specs: ["Modèle : OCW-1112E", "Sortie : 10W"]
   },
@@ -134,7 +134,7 @@ const ORAIMO_PRODUCTS = [
     categoryLabel: "Chargeurs Secteur",
     badge: "Lightning",
     price: 1500,
-    image: "Charger kit oraimo EU OCW-1112E+L53 Black.jpg",
+    image: "Charger kit oraimo EU OCW-1112E+L53Black.jpg",
     tags: ["10W", "Câble Lightning"],
     specs: ["Modèle : OCW-1112E", "Câble Lightning inclus"]
   },
@@ -182,7 +182,7 @@ const ORAIMO_PRODUCTS = [
     categoryLabel: "Chargeurs Secteur",
     badge: "Double Port",
     price: 3500,
-    image: "CAKT oraimo OCW-5203E WHITE EU 114CL.jpg",
+    image: "CAKT oraimo OCW-5203Е WHITE EU 114CL.jpg",
     tags: ["20W Max", "Câble Lightning"],
     specs: ["Modèle : OCW-5203E", "Câble Lightning inclus"]
   },
@@ -514,7 +514,7 @@ const ORAIMO_PRODUCTS = [
     categoryLabel: "Écouteurs Filaires",
     badge: "Jack 3.5",
     price: 2500,
-    image: "Earphone oraimo OEP-E21.jpg",
+    image: "Earphone oraimo OEP-E21P.jpg",
     tags: ["Jack 3.5mm", "Basses profondes"],
     specs: ["Connexion Jack 3.5mm"]
   },
