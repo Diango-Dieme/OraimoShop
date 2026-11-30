@@ -1,35 +1,42 @@
 // =============================================
-//  ORAIMO SN — Logique applicative (Version Sécurisée)
+//  ORAIMO SN — Logique v2 (UX améliorée)
 // =============================================
 
-// ⚠️ ATTENTION : REMPLACE CE NUMÉRO PAR LE TIEN (Format: 221XXXXXXXXX)
-const WHATSAPP_NUMBER = "221770000000"; 
+// ⚠️ REMPLACE CE NUMÉRO PAR LE NUMÉRO WHATSAPP BUSINESS DE TON FRÈRE
+const WHATSAPP_NUMBER = "221770000000";
 
-let cart = JSON.parse(localStorage.getItem('oraimo_cart')) || []; 
+let cart = JSON.parse(localStorage.getItem('oraimo_cart')) || [];
 let orders = JSON.parse(localStorage.getItem('oraimo_orders')) || [];
 let currentCategory = 'all';
 let searchQuery = '';
-let currentModalProductId = null;
 
-// Nettoyage du panier pour ne garder que l'ID et la quantité (Sécurité)
-cart = cart.map(item => ({ id: item.id, qty: item.qty })).filter(item => item.id);
-
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const formatPrice = n => n.toLocaleString('fr-FR') + ' FCFA';
 const $ = id => document.getElementById(id);
 
-// Fonction pour échapper le HTML (Sécurité XSS)
-const escapeHTML = (str) => String(str).replace(/[&<>'"]/g, 
-    tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag]));
+// --- ROUTEUR SPA ---
+function router() {
+    const hash = window.location.hash;
+    closeCart(); closeOrders();
+    if (hash.startsWith('#/produit/')) {
+        const id = hash.split('/')[2];
+        renderProductPage(id);
+        $('catalog-view').style.display = 'none';
+        $('product-view').style.display = 'block';
+        window.scrollTo(0, 0);
+    } else {
+        $('catalog-view').style.display = 'block';
+        $('product-view').style.display = 'none';
+    }
+}
+window.addEventListener('hashchange', router);
 
 document.addEventListener('DOMContentLoaded', () => {
     renderCategories();
     renderProducts();
-    renderBestSellers();
     updateCartUI();
     renderOrders();
-    setupScrollEffects();
-    
-    // Initialisation du carrousel Hero
+    router();
     initHeroCarousel();
 
     $('search-input').addEventListener('input', e => {
@@ -41,87 +48,43 @@ document.addEventListener('DOMContentLoaded', () => {
     $('close-cart').addEventListener('click', closeCart);
     $('cart-overlay').addEventListener('click', closeCart);
 
-    $('btn-orders').addEventListener('click', openOrdersModal);
-    $('close-orders-modal').addEventListener('click', closeOrdersModal);
-    $('orders-modal-overlay').addEventListener('click', closeOrdersModal);
+    $('btn-orders').addEventListener('click', openOrders);
+    $('close-orders').addEventListener('click', closeOrders);
+    $('orders-overlay').addEventListener('click', closeOrders);
 
-    $('close-product-modal').addEventListener('click', closeProductModal);
-    $('product-modal-overlay').addEventListener('click', closeProductModal);
-
-    $('modal-add-to-cart').addEventListener('click', () => {
-        if (currentModalProductId) {
-            addToCart(currentModalProductId);
-            closeProductModal();
-            setTimeout(openCart, 200);
-        }
+    // Fermeture par touche Échap
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { closeCart(); closeOrders(); }
     });
+
+    // Barre mobile panier
+    $('mobile-bar').addEventListener('click', openCart);
 
     $('btn-checkout').addEventListener('click', processWhatsAppCheckout);
 });
 
-// ---------- HERO CAROUSEL LOGIC ----------
-let currentHeroSlide = 0;
-let heroSlides = [];
-let heroDots = [];
-let heroInterval;
-
-function initHeroCarousel() {
-    heroSlides = document.querySelectorAll('.carousel-slide');
-    heroDots = document.querySelectorAll('.c-dot');
-    if(heroSlides.length > 0) {
-        resetHeroTimer();
-        const carousel = document.getElementById('hero-carousel');
-        if(carousel) {
-            carousel.addEventListener('mouseenter', () => clearInterval(heroInterval));
-            carousel.addEventListener('mouseleave', resetHeroTimer);
-        }
-    }
-}
-
-window.setHeroSlide = (index) => {
-    if(!heroSlides.length) return;
-    heroSlides.forEach(s => s.classList.remove('active'));
-    heroDots.forEach(d => d.classList.remove('active'));
-    heroSlides[index].classList.add('active');
-    if(heroDots[index]) heroDots[index].classList.add('active');
-    currentHeroSlide = index;
-    resetHeroTimer();
-};
-
-function nextHeroSlide() {
-    let next = (currentHeroSlide + 1) % heroSlides.length;
-    setHeroSlide(next);
-}
-
-function resetHeroTimer() {
-    clearInterval(heroInterval);
-    heroInterval = setInterval(nextHeroSlide, 4000); // Change toutes les 4 secondes
-}
-
-// ---------- SCROLL EFFECTS ----------
+// --- SCROLL EFFECTS ---
 function setupScrollEffects() {
     const header = $('header');
     const progress = $('scroll-progress');
-
+    let ticking = false;
     window.addEventListener('scroll', () => {
-        const y = window.scrollY;
-        if(y > 40) header.classList.add('scrolled');
-        else header.classList.remove('scrolled');
-
-        const docH = document.documentElement.scrollHeight - window.innerHeight;
-        if(docH > 0) progress.style.width = (y / docH * 100) + '%';
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+            const y = window.scrollY;
+            header.classList.toggle('scrolled', y > 40);
+            const docH = document.documentElement.scrollHeight - window.innerHeight;
+            if (docH > 0) progress.style.width = (y / docH * 100) + '%';
+            ticking = false;
+        });
     }, { passive: true });
 }
 
-// ---------- CATÉGORIES ----------
+// --- CATALOGUE ---
 function renderCategories() {
-    const cats = [
-        ['all', 'Tout'], ['earbuds', 'Écouteurs'], ['powerbanks', 'Powerbanks'],
-        ['watches', 'Montres'], ['chargers', 'Chargeurs'], ['cables', 'Câbles'], ['audio', 'Enceintes']
-    ];
-    const container = $('category-pills');
-    if(!container) return;
-    container.innerHTML = cats.map(([k, l]) => `
+    const cats = [['all', 'Tout'], ['packs', 'Offres & Packs'], ['earbuds', 'Écouteurs'], ['powerbanks', 'Powerbanks'], ['chargers', 'Chargeurs'], ['watches', 'Montres'], ['audio', 'Audio'], ['cables', 'Câbles & Auto']];
+    $('category-pills').innerHTML = cats.map(([k, l]) => `
         <button class="cat-btn ${k === currentCategory ? 'active' : ''}" onclick="filterCategory('${k}')">${l}</button>
     `).join('');
 }
@@ -132,7 +95,6 @@ window.filterCategory = (cat) => {
     renderProducts();
 };
 
-// ---------- PRODUITS ----------
 function renderProducts() {
     const grid = $('product-grid');
     if (!grid) return;
@@ -140,79 +102,136 @@ function renderProducts() {
     let filtered = ORAIMO_PRODUCTS.filter(p => {
         const inCat = currentCategory === 'all' || p.category === currentCategory;
         if (!searchQuery) return inCat;
-        const haystack = `${p.name} ${p.sku} ${p.categoryLabel}`.toLowerCase();
+        const haystack = `${p.name} ${p.sku}`.toLowerCase();
         return inCat && haystack.includes(searchQuery);
     });
 
-    if (!filtered.length) {
-        grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;padding:20px;">Aucun produit trouvé.</p>`;
-        $('results-count').textContent = '0 produit';
+    $('results-count').textContent = filtered.length + ' produit' + (filtered.length > 1 ? 's' : '');
+
+    if (filtered.length === 0) {
+        grid.innerHTML = '<p class="empty-msg" style="grid-column:1/-1;">Aucun produit trouvé.</p>';
         return;
     }
 
-    grid.innerHTML = filtered.map(p => generateCard(p)).join('');
-    $('results-count').textContent = filtered.length + ' produits';
-}
-
-function renderBestSellers() {
-    const container = $('best-sellers-container');
-    if (!container) return;
-
-    let best = ORAIMO_PRODUCTS.filter(p => p.badge === 'Best-Seller').slice(0, 8);
-    if (best.length < 4) {
-        ORAIMO_PRODUCTS.slice(0, 8).forEach(p => {
-            if (!best.find(b => b.id === p.id)) best.push(p);
-        });
-    }
-    container.innerHTML = best.map(p => generateCard(p)).join('');
-}
-
-function generateCard(p) {
-    const inCart = cart.find(c => c.id === p.id);
-    const action = inCart 
-        ? `<div class="card-qty-selector">
-             <button onclick="event.stopPropagation(); updateQty('${p.id}', -1)">−</button>
-             <span>${inCart.qty}</span>
-             <button onclick="event.stopPropagation(); updateQty('${p.id}', 1)">+</button>
-           </div>`
-        : `<button class="btn-add" onclick="event.stopPropagation(); addToCart('${p.id}')" aria-label="Ajouter">
-             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-           </button>`;
-
-    // Image de secours (Encodée proprement pour éviter les bugs de syntaxe)
-    const fallbackImage = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='#1A1A1A'/><text x='50' y='54' font-size='10' text-anchor='middle' fill='#8A8A8A' font-family='sans-serif'>Oraimo</text></svg>");
-
-    return `
-        <div class="product-card" data-id="${p.id}" onclick="openProductModal('${p.id}')">
+    grid.innerHTML = filtered.map(p => `
+        <div class="product-card" onclick="window.location.hash='#/produit/${p.id}'">
             <div class="product-image-container">
-                ${p.badge ? `<span class="product-badge">${escapeHTML(p.badge)}</span>` : ''}
-                <img src="${p.image}" alt="${escapeHTML(p.name)}" loading="lazy" width="200" height="200" onerror="this.onerror=null; this.src='${fallbackImage}'">
+                ${p.badge ? `<span class="product-badge">${p.badge}</span>` : ''}
+                <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/200x200/0A0A0A/34D399?text=Oraimo'">
             </div>
             <div class="product-info">
-                <div class="product-category">${escapeHTML(p.categoryLabel)}</div>
-                <div class="product-title">${escapeHTML(p.name)}</div>
-                <div class="product-tags">
-                    ${p.tags ? p.tags.map(t => `<span class="product-tag">${escapeHTML(t)}</span>`).join('') : ''}
-                </div>
+                <div class="product-category">${p.categoryLabel}</div>
+                <div class="product-title">${p.name}</div>
+                <div class="product-tags">${p.tags ? p.tags.map(t => `<span class="product-tag">${t}</span>`).join('') : ''}</div>
                 <div class="product-bottom">
                     <div class="price">${formatPrice(p.price)}</div>
-                    ${action}
+                    <button class="btn-add" aria-label="Ajouter ${p.name} au panier" onclick="event.stopPropagation(); addToCart('${p.id}')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+                    </button>
                 </div>
             </div>
         </div>
-    `;
+    `).join('');
 }
 
-// ---------- PANIER SÉCURISÉ ----------
+// --- FICHE PRODUIT ---
+function renderProductPage(id) {
+    const p = ORAIMO_PRODUCTS.find(x => x.id === id);
+    if (!p) { window.location.hash = ''; return; }
+
+    const gallery = p.gallery || [p.image];
+    $('gallery-scroll').innerHTML = gallery.map(img => `
+        <img src="${img}" class="gallery-img" alt="${p.name}" onerror="this.src='https://via.placeholder.com/400x400/0A0A0A/34D399?text=Oraimo'">
+    `).join('');
+
+    const dots = $('gallery-dots');
+    dots.innerHTML = gallery.map((_, i) => `<span class="g-dot ${i === 0 ? 'active' : ''}"></span>`).join('');
+    dots.style.display = gallery.length > 1 ? 'flex' : 'none';
+
+    // Synchronise les points avec le scroll de la galerie
+    const scrollEl = $('gallery-scroll');
+    scrollEl.addEventListener('scroll', () => {
+        const index = Math.round(scrollEl.scrollLeft / scrollEl.clientWidth);
+        dots.querySelectorAll('.g-dot').forEach((d, i) => d.classList.toggle('active', i === index));
+    }, { passive: true });
+
+    $('pd-category').textContent = p.categoryLabel;
+    $('pd-title').textContent = p.name;
+    $('pd-price').textContent = formatPrice(p.price);
+    $('pd-tags').innerHTML = p.tags ? p.tags.map(t => `<span>${t}</span>`).join('') : '';
+
+    $('pd-description').textContent = p.description || "Aucune description.";
+    $('pd-benefits').innerHTML = p.benefits ? p.benefits.map(b => `<li>✅ ${b}</li>`).join('') : '';
+    $('pd-specs').innerHTML = p.specs ? p.specs.map(s => `<li>${s}</li>`).join('') : '';
+
+    const reviewsHTML = p.reviews && p.reviews.length > 0
+        ? p.reviews.map(r => `
+            <div class="review-card">
+                <div class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
+                <div class="review-author">${r.name}</div>
+                <div class="review-text">"${r.text}"</div>
+            </div>
+        `).join('')
+        : '<p style="font-size:12px; color:var(--ink-3);">Aucun avis pour le moment.</p>';
+    $('pd-reviews').innerHTML = reviewsHTML;
+
+    const btn = $('pd-add-to-cart');
+    btn.onclick = () => { addToCart(p.id); openCart(); };
+    btn.textContent = `Ajouter au panier — ${formatPrice(p.price)}`;
+}
+
+// --- PANIER ---
 function addToCart(id) {
     const existing = cart.find(c => c.id === id);
     if (existing) existing.qty += 1;
-    else cart.push({ id: id, qty: 1 }); 
-    
-    saveCart(); 
-    updateCartUI(); 
-    updateCardUI(id); 
-    showToast('Ajouté au panier');
+    else cart.push({ id: id, qty: 1 });
+    saveCart(); updateCartUI();
+
+    const toast = $('toast');
+    toast.classList.add('active');
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => toast.classList.remove('active'), 2000);
+}
+
+function updateCartUI() {
+    const totalItems = cart.reduce((s, i) => s + i.qty, 0);
+    $('cart-count').textContent = totalItems;
+
+    // Barre mobile
+    const bar = $('mobile-bar');
+    const barTotal = $('mobile-bar-total');
+    const total = cart.reduce((s, i) => {
+        const p = ORAIMO_PRODUCTS.find(x => x.id === i.id);
+        return s + (p ? p.price * i.qty : 0);
+    }, 0);
+    barTotal.textContent = formatPrice(total);
+    bar.classList.toggle('active', cart.length > 0);
+
+    const container = $('cart-items-container');
+    if (cart.length === 0) {
+        container.innerHTML = '<p class="empty-msg">Votre panier est vide.</p>';
+    } else {
+        container.innerHTML = cart.map(item => {
+            const p = ORAIMO_PRODUCTS.find(x => x.id === item.id);
+            if (!p) return '';
+            return `
+                <div class="cart-item">
+                    <img src="${p.image}" alt="${p.name}" onerror="this.style.display='none'">
+                    <div class="cart-item-info">
+                        <div class="cart-item-title">${p.name}</div>
+                        <div class="cart-item-price">${formatPrice(p.price)}</div>
+                        <div class="cart-item-qty">
+                            <button onclick="updateQty('${p.id}', -1)" aria-label="Retirer un">−</button>
+                            <span>${item.qty}</span>
+                            <button onclick="updateQty('${p.id}', 1)" aria-label="Ajouter un">+</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    $('cart-total-price').textContent = formatPrice(total);
 }
 
 function updateQty(id, delta) {
@@ -220,211 +239,112 @@ function updateQty(id, delta) {
     if (item) {
         item.qty += delta;
         if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
-        saveCart(); 
-        updateCartUI();
-        updateCardUI(id);
-    }
-}
-
-function removeFromCart(id) {
-    cart = cart.filter(c => c.id !== id);
-    saveCart(); 
-    updateCartUI();
-    updateCardUI(id);
-}
-
-// Met à jour UNIQUEMENT le bouton de la carte cliquée (Perf)
-function updateCardUI(id) {
-    const product = ORAIMO_PRODUCTS.find(p => p.id === id);
-    if (!product) return;
-    const inCart = cart.find(c => c.id === id);
-    
-    const action = inCart 
-        ? `<div class="card-qty-selector">
-             <button onclick="event.stopPropagation(); updateQty('${id}', -1)">−</button>
-             <span>${inCart.qty}</span>
-             <button onclick="event.stopPropagation(); updateQty('${id}', 1)">+</button>
-           </div>`
-        : `<button class="btn-add" onclick="event.stopPropagation(); addToCart('${id}')" aria-label="Ajouter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></button>`;
-    
-    const newBottom = `<div class="price">${formatPrice(product.price)}</div>${action}`;
-
-    // Mise à jour dans la grille principale
-    const card = document.querySelector(`.product-grid .product-card[data-id="${id}"]`);
-    if (card) {
-        const bottomZone = card.querySelector('.product-bottom');
-        if(bottomZone) bottomZone.innerHTML = newBottom;
-    }
-
-    // Mise à jour dans les best-sellers
-    const bsCard = document.querySelector(`#best-sellers-container .product-card[data-id="${id}"]`);
-    if (bsCard) {
-        const bottomZone = bsCard.querySelector('.product-bottom');
-        if(bottomZone) bottomZone.innerHTML = newBottom;
+        saveCart(); updateCartUI();
     }
 }
 
 function saveCart() { localStorage.setItem('oraimo_cart', JSON.stringify(cart)); }
 
-// ---------- UI PANIER ----------
-function updateCartUI() {
-    const totalItems = cart.reduce((s, i) => s + i.qty, 0);
-    $('cart-count').textContent = totalItems;
+function lockScroll(lock) { document.body.classList.toggle('no-scroll', lock); }
+function openCart() { $('cart-drawer').classList.add('active'); $('cart-overlay').classList.add('active'); lockScroll(true); }
+function closeCart() { $('cart-drawer').classList.remove('active'); $('cart-overlay').classList.remove('active'); lockScroll(false); }
+function openOrders() { renderOrders(); $('orders-modal').classList.add('active'); $('orders-overlay').classList.add('active'); lockScroll(true); }
+function closeOrders() { $('orders-modal').classList.remove('active'); $('orders-overlay').classList.remove('active'); lockScroll(false); }
 
-    const container = $('cart-items-container');
-    if (!cart.length) {
-        container.innerHTML = '';
-    } else {
-        container.innerHTML = cart.map(item => {
-            const p = ORAIMO_PRODUCTS.find(x => x.id === item.id);
-            if (!p) return '';
-            return `
-                <div class="cart-item">
-                    <img src="${p.image}" onerror="this.onerror=null; this.style.display='none'">
-                    <div class="cart-item-info">
-                        <div class="cart-item-title">${escapeHTML(p.name)}</div>
-                        <div class="cart-item-price">${formatPrice(p.price)}</div>
-                        <div class="cart-item-qty">
-                            <button onclick="updateQty('${p.id}', -1)">−</button>
-                            <span>${item.qty}</span>
-                            <button onclick="updateQty('${p.id}', 1)">+</button>
-                        </div>
-                    </div>
-                    <button class="delete-item" onclick="removeFromCart('${p.id}')">🗑</button>
-                </div>
-            `;
-        }).join('');
-    }
-
-    const total = cart.reduce((s, i) => {
-        const p = ORAIMO_PRODUCTS.find(x => x.id === i.id);
-        return s + (p ? p.price * i.qty : 0);
-    }, 0);
-
-    $('cart-total-price').textContent = formatPrice(total);
-    
-    const sticky = $('sticky-cart-bar');
-    if (cart.length) {
-        sticky.classList.add('active');
-        $('sticky-count').textContent = totalItems;
-        $('sticky-total').textContent = formatPrice(total);
-    } else {
-        sticky.classList.remove('active');
-    }
-}
-
-// ---------- MODALES ----------
-function openCart() { $('cart-drawer').classList.add('active'); $('cart-overlay').classList.add('active'); document.body.style.overflow = 'hidden'; }
-function closeCart() { $('cart-drawer').classList.remove('active'); $('cart-overlay').classList.remove('active'); document.body.style.overflow = ''; }
-
-window.openProductModal = (id) => {
-    const p = ORAIMO_PRODUCTS.find(x => x.id === id);
-    if (!p) return;
-    currentModalProductId = id;
-
-    $('modal-product-image').src = p.image;
-    $('modal-product-image').onerror = function() { this.onerror=null; this.style.display='none'; };
-    $('modal-product-category').textContent = p.categoryLabel;
-    $('modal-product-title').textContent = p.name;
-    $('modal-product-price').textContent = formatPrice(p.price);
-    $('modal-product-tags').innerHTML = p.tags ? p.tags.map(t => `<span>${escapeHTML(t)}</span>`).join('') : '';
-    $('modal-product-specs').innerHTML = p.specs ? p.specs.map(s => `<li>${escapeHTML(s)}</li>`).join('') : '';
-    $('modal-add-to-cart').textContent = `Ajouter au panier · ${formatPrice(p.price)}`;
-
-    $('product-modal').classList.add('active');
-    $('product-modal-overlay').classList.add('active');
-    document.body.style.overflow = 'hidden';
-}
-
-function closeProductModal() { $('product-modal').classList.remove('active'); $('product-modal-overlay').classList.remove('active'); document.body.style.overflow = ''; currentModalProductId = null; }
-
-function openOrdersModal() { renderOrders(); $('orders-modal').classList.add('active'); $('orders-modal-overlay').classList.add('active'); document.body.style.overflow = 'hidden'; }
-function closeOrdersModal() { $('orders-modal').classList.remove('active'); $('orders-modal-overlay').classList.remove('active'); document.body.style.overflow = ''; }
-
-// ---------- WHATSAPP (Anti-Bloqueur de Popup) ----------
+// --- WHATSAPP CHECKOUT ---
 function processWhatsAppCheckout() {
     const name = $('client-name').value.trim();
     const phone = $('client-phone').value.trim();
     const address = $('client-address').value.trim();
+    const contact = document.querySelector('input[name="contact"]:checked').value;
     const payment = document.querySelector('input[name="payment"]:checked').value;
 
-    if (!name || !phone || !address) { showToast('Veuillez remplir tous les champs'); return; }
-    if (!cart.length) { showToast('Votre panier est vide'); return; }
+    if (!name || !phone || !address) { alert('Veuillez remplir tous les champs.'); return; }
+    if (!/^[0-9+\s]{8,15}$/.test(phone)) { alert('Numéro de téléphone invalide.'); return; }
+    if (cart.length === 0) { alert('Votre panier est vide.'); return; }
 
     const now = new Date();
-    const dateStr = now.getFullYear() + ('0'+(now.getMonth()+1)).slice(-2) + ('0'+now.getDate()).slice(-2);
-    const timeStr = ('0'+now.getHours()).slice(-2) + ('0'+now.getMinutes()).slice(-2);
-    const orderId = `CMD-${dateStr}-${timeStr}`;
+    const orderId = `CMD-${now.getFullYear()}-${Math.floor(Math.random() * 9000) + 1000}`;
 
-    let msg = `🛍️ *NOUVELLE COMMANDE ORAIMO*\nRéf : *${orderId}*\n───────────────\n`;
-    
+    let msg = `🛍️ *NOUVELLE COMMANDE - ORAIMO SN*\n`;
+    msg += `Réf : *${orderId}*\n`;
+    msg += `───────────────\n`;
+
     let totalOrder = 0;
     cart.forEach(i => {
         const p = ORAIMO_PRODUCTS.find(x => x.id === i.id);
-        if(p) {
+        if (p) {
             msg += `• ${i.qty}x ${p.name} — ${formatPrice(p.price * i.qty)}\n`;
             totalOrder += p.price * i.qty;
         }
     });
-    
-    msg += `───────────────\n💰 *TOTAL : ${formatPrice(totalOrder)}*\n\n👤 ${name}\n📞 ${phone}\n📍 ${address}\n💳 ${payment}`;
+
+    msg += `───────────────\n`;
+    msg += `💰 *TOTAL : ${formatPrice(totalOrder)}*\n\n`;
+    msg += `👤 *Client :* ${name}\n`;
+    msg += `📞 *Téléphone :* ${phone}\n`;
+    msg += `📍 *Adresse :* ${address}\n`;
+    msg += `💬 *Contact préféré :* ${contact}\n`;
+    msg += `💳 *Paiement :* ${payment}`;
 
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
 
-    orders.push({ id: orderId, date: now.toLocaleDateString('fr-FR'), client: name, phone, address, payment, items: [...cart], total: totalOrder, statusStep: 1 });
+    orders.push({ id: orderId, date: now.toLocaleDateString('fr-FR'), client: name, total: totalOrder, items: [...cart] });
     localStorage.setItem('oraimo_orders', JSON.stringify(orders));
 
-    // Création d'un lien temporaire pour contourner le bloqueur de popup
-    const link = document.createElement('a');
-    link.href = url;
-    link.target = '_blank';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    window.open(url, '_blank');
 
-    cart = []; 
-    saveCart(); 
-    updateCartUI(); 
+    cart = []; saveCart(); updateCartUI();
     closeCart();
-    
     $('client-name').value = ''; $('client-phone').value = ''; $('client-address').value = '';
-    
-    showToast(`Commande ${orderId} envoyée !`);
-    setTimeout(openOrdersModal, 500);
+
+    setTimeout(() => {
+        renderOrders();
+        openOrders();
+        alert(`Commande ${orderId} envoyée !`);
+    }, 500);
 }
 
+// --- SUIVI COMMANDES ---
 function renderOrders() {
     const container = $('orders-list-container');
-    if (!container || !orders.length) return;
+    if (orders.length === 0) { container.innerHTML = '<p class="empty-msg">Aucune commande passée.</p>'; return; }
 
-    const steps = ['Envoyée', 'Confirmée', 'Livraison', 'Livrée'];
-    container.innerHTML = [...orders].reverse().map(o => {
-        const items = o.items.map(i => {
-            const p = ORAIMO_PRODUCTS.find(x => x.id === i.id);
-            return p ? `${i.qty}× ${p.name}` : '';
-        }).join(' · ');
-        const stepsHtml = steps.map((s, i) => {
-            const active = o.statusStep >= i + 1;
-            return `<div class="step ${active ? 'active' : ''}"><div class="step-dot">${active ? '✓' : i + 1}</div>${s}</div>`;
-        }).join('');
-
-        return `<div class="order-card">
-            <div class="order-header"><span>#${o.id}</span><span class="order-status">${steps[o.statusStep - 1]}</span></div>
+    container.innerHTML = [...orders].reverse().map(o => `
+        <div class="order-card">
+            <div class="order-card-head">
+                <span>#${o.id}</span>
+                <span class="order-status">Envoyée</span>
+            </div>
             <div class="order-meta">Le ${o.date} · ${formatPrice(o.total)}</div>
-            <div class="order-items-summary">${items}</div>
-            <div class="progress-bar">${stepsHtml}</div>
-        </div>`;
-    }).join('');
+            <a class="order-link" href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Bonjour, je souhaite avoir des nouvelles de ma commande ' + o.id)}" target="_blank" rel="noopener">
+                Contacter le vendeur
+            </a>
+        </div>
+    `).join('');
 }
 
-let toastTimer;
-function showToast(text) {
-    const t = $('toast');
-    if(!t) return;
-    t.querySelector('span').textContent = text;
-    t.classList.add('active');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('active'), 2500);
+// --- HERO CAROUSEL ---
+let currentSlide = 0;
+function initHeroCarousel() {
+    const slides = document.querySelectorAll('.carousel-slide');
+    const dots = document.querySelectorAll('.c-dot');
+    if (slides.length === 0) return;
+
+    window.setHeroSlide = (index) => {
+        slides.forEach(s => s.classList.remove('active'));
+        dots.forEach(d => d.classList.remove('active'));
+        slides[index].classList.add('active');
+        dots[index].classList.add('active');
+        currentSlide = index;
+    };
+
+    if (!reduceMotion) {
+        setInterval(() => {
+            window.setHeroSlide((currentSlide + 1) % slides.length);
+        }, 5000);
+    }
 }
 
-window.openCart = openCart;
+// --- INIT ---
+setupScrollEffects();
