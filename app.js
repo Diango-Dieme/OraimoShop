@@ -1,8 +1,8 @@
 // =============================================
-//  ORAIMO SN — Logique v3 (UX Panier 2 étapes)
+//  ORAIMO SN — Logique v5 (UX Panier 2 étapes + Packs Premium)
 // =============================================
 
-const WHATSAPP_NUMBER = "221770000000"; // ⚠️ À REMPLACER PAR LE NUMÉRO WHATSAPP BUSINESS DE TON FRÈRE
+const WHATSAPP_NUMBER = "221770000000"; // ⚠️ À REMPLACER PAR LE NUMÉRO WHATSAPP BUSINESS
 
 let cart = JSON.parse(localStorage.getItem('oraimo_cart')) || [];
 let orders = JSON.parse(localStorage.getItem('oraimo_orders')) || [];
@@ -95,7 +95,7 @@ function setupScrollEffects() {
 
 // --- CATALOGUE ---
 function renderCategories() {
-    const cats = [['all', 'Tout'], ['packs', 'Packs Promos'], ['earbuds', 'Écouteurs'], ['powerbanks', 'Powerbanks'], ['watches', 'Montres'], ['chargers', 'Chargeurs'], ['audio', 'Audio']];
+    const cats = [['all', 'Tout'], ['packs', 'Packs Promos'], ['earbuds', 'Écouteurs'], ['powerbanks', 'Powerbanks'], ['watches', 'Montres'], ['chargers', 'Chargeurs'], ['audio', 'Audio'], ['cables', 'Câbles']];
     $('category-pills').innerHTML = cats.map(([k, l]) => `
         <button class="cat-btn ${k === currentCategory ? 'active' : ''}" onclick="filterCategory('${k}')">${l}</button>
     `).join('');
@@ -125,8 +125,17 @@ function renderProducts() {
         return;
     }
 
-    grid.innerHTML = filtered.map(p => `
-        <div class="product-card" onclick="window.location.hash='#/produit/${p.id}'">
+    grid.innerHTML = filtered.map(p => {
+        // Détection si c'est un pack pour appliquer le style spécial
+        const isPack = p.category === 'packs' ? 'pack-card' : '';
+        
+        // Calcul des économies
+        const savings = p.originalPrice ? p.originalPrice - p.price : 0;
+        const oldPriceHTML = p.originalPrice ? `<span class="old-price">${formatPrice(p.originalPrice)}</span>` : '';
+        const savingsHTML = savings > 0 ? `<span class="savings">Économisez ${formatPrice(savings)}</span>` : '';
+
+        return `
+        <div class="product-card ${isPack}" onclick="window.location.hash='#/produit/${p.id}'">
             <div class="product-image-container">
                 ${p.badge ? `<span class="product-badge">${p.badge}</span>` : ''}
                 <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/200x200/0A0A0A/34D399?text=Oraimo'">
@@ -136,14 +145,18 @@ function renderProducts() {
                 <div class="product-title">${p.name}</div>
                 <div class="product-tags">${p.tags ? p.tags.map(t => `<span class="product-tag">${t}</span>`).join('') : ''}</div>
                 <div class="product-bottom">
-                    <div class="price">${formatPrice(p.price)}</div>
+                    <div class="price-group">
+                        <div class="price">${formatPrice(p.price)} ${oldPriceHTML}</div>
+                        ${savingsHTML}
+                    </div>
                     <button class="btn-add" aria-label="Ajouter" onclick="event.stopPropagation(); addToCart('${p.id}')">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
                     </button>
                 </div>
             </div>
         </div>
-    `).join('');
+        `;
+    }).join('');
 }
 
 // --- FICHE PRODUIT ---
@@ -168,7 +181,19 @@ function renderProductPage(id) {
 
     $('pd-category').textContent = p.categoryLabel;
     $('pd-title').textContent = p.name;
-    $('pd-price').textContent = formatPrice(p.price);
+    
+    // Gestion du prix et des économies sur la fiche produit
+    const savings = p.originalPrice ? p.originalPrice - p.price : 0;
+    const oldPriceHTML = p.originalPrice ? `<span class="old-price">${formatPrice(p.originalPrice)}</span>` : '';
+    const savingsHTML = savings > 0 ? `<div class="pd-savings">Vous économisez ${formatPrice(savings)}</div>` : '';
+    
+    $('pd-price').innerHTML = `
+        <div class="pd-price-main">
+            ${formatPrice(p.price)} ${oldPriceHTML}
+        </div>
+        ${savingsHTML}
+    `;
+    
     $('pd-tags').innerHTML = p.tags ? p.tags.map(t => `<span>${t}</span>`).join('') : '';
 
     $('pd-description').textContent = p.description || "Aucune description.";

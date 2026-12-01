@@ -77,24 +77,30 @@
             </div>
         </section>
 
+        <!-- SECTION AFFICHES PUBLICITAIRES (Style Apple/Nike) -->
+        <section class="promo-banners">
+            <div class="promo-banner b1">
+                <div class="promo-content">
+                    <h3>L'expérience <br>Oraimo.</h3>
+                    <p>Plongez dans un son immersif avec la nouvelle gamme SpaceBuds.</p>
+                    <a href="#shop" onclick="filterCategory('earbuds')">Découvrir</a>
+                </div>
+            </div>
+            <div class="promo-banner b2">
+                <div class="promo-content">
+                    <h3>Prêt pour <br>l'aventure.</h3>
+                    <p>Ne tombez plus jamais en panne. Découvrez nos Powerbanks ultra-rapides.</p>
+                    <a href="#shop" onclick="filterCategory('powerbanks')">Voir les Powerbanks</a>
+                </div>
+            </div>
+        </section>
+
         <div class="trust-strip">
             <div class="trust-item"><span class="trust-icon">🛡</span><div><strong>100% Original</strong><span>Importation officielle</span></div></div>
             <div class="trust-item"><span class="trust-icon">🚚</span><div><strong>Livraison rapide</strong><span>Dakar 24h</span></div></div>
             <div class="trust-item"><span class="trust-icon">💳</span><div><strong>Paiement flexible</strong><span>Wave · OM · Cash</span></div></div>
             <div class="trust-item"><span class="trust-icon">💬</span><div><strong>Support WhatsApp</strong><span>7j/7</span></div></div>
         </div>
-
-        <section class="brand-showcase">
-            <div class="section-head" style="padding: 0 var(--s3); margin-bottom: var(--s3);">
-                <div><span class="section-kicker">Preuves &amp; Confiance</span><h2 class="section-title" style="font-size: 22px;">La marque N°1 en Afrique</h2></div>
-            </div>
-            <div class="showcase-scroll">
-                <div class="showcase-card"><img src="affiche montre ecouteur mobile.webp" alt="Oraimo" loading="lazy" onerror="this.style.display='none'"></div>
-                <div class="showcase-card"><img src="affiche prix reçu et certifications oraimo mobile.webp" alt="Certifications" loading="lazy" onerror="this.style.display='none'"></div>
-                <div class="showcase-card"><img src="affiche pub de populaire marque afrique laptop.webp" alt="Top 100" loading="lazy" onerror="this.style.display='none'"></div>
-                <div class="showcase-card"><img src="affiche produit laptop.webp" alt="Lifestyle" loading="lazy" onerror="this.style.display='none'"></div>
-            </div>
-        </section>
 
         <section class="shop" id="shop">
             <div class="section-head">
@@ -169,17 +175,17 @@
             <div class="payment-group">
                 <span class="field-label">Contact préféré</span>
                 <div class="payment-grid" style="grid-template-columns: 1fr 1fr;">
-                    <label class="pay-option"><input type="radio" name="contact" value="WhatsApp" checked><span class="pay-card">💬 WhatsApp</span></label>
-                    <label class="pay-option"><input type="radio" name="contact" value="Appel direct"><span class="pay-card">📞 Appel</span></label>
+                    <label class="pay-option"><input type="radio" name="contact" value="WhatsApp" checked><span class="pay-card">WhatsApp</span></label>
+                    <label class="pay-option"><input type="radio" name="contact" value="Appel direct"><span class="pay-card">Appel</span></label>
                 </div>
             </div>
 
             <div class="payment-group">
                 <span class="field-label">Mode de paiement</span>
                 <div class="payment-grid">
-                    <label class="pay-option"><input type="radio" name="payment" value="Cash" checked><span class="pay-card">💵 Cash</span></label>
-                    <label class="pay-option"><input type="radio" name="payment" value="Wave"><span class="pay-card">🌊 Wave</span></label>
-                    <label class="pay-option"><input type="radio" name="payment" value="Orange Money"><span class="pay-card">🟠 OM</span></label>
+                    <label class="pay-option"><input type="radio" name="payment" value="Cash" checked><span class="pay-card">Cash</span></label>
+                    <label class="pay-option"><input type="radio" name="payment" value="Wave"><span class="pay-card">Wave</span></label>
+                    <label class="pay-option"><input type="radio" name="payment" value="Orange Money"><span class="pay-card">OM</span></label>
                 </div>
             </div>
 
@@ -196,12 +202,13 @@
         <div class="orders-list" id="orders-list-container"></div>
     </div>
 
+    <!-- BARRE MOBILE FLOTTANTE MINIMALISTE -->
     <div class="mobile-bar" id="mobile-bar" role="button" aria-label="Voir le panier">
         <div class="mobile-bar-info">
             <div class="mobile-bar-total" id="mobile-bar-total">0 FCFA</div>
         </div>
         <div class="mobile-bar-btn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
             Panier
         </div>
     </div>
@@ -220,10 +227,11 @@
                 <a href="#" onclick="alert('Page Contact à venir.')">Contact</a>
             </div>
 
+            <!-- SUPPRESSION DES EMOJIS ICI -->
             <div class="footer-socials">
-                <a href="#" aria-label="Facebook">📱</a>
-                <a href="#" aria-label="Instagram">📸</a>
-                <a href="#" aria-label="TikTok">🎵</a>
+                <a href="#">Facebook</a>
+                <a href="#">Instagram</a>
+                <a href="#">TikTok</a>
             </div>
             
             <div class="footer-bottom">
