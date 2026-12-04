@@ -4,9 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#F5F4F0">
-    <title>Oraimo Sénégal — Boutique Officielle</title>
-    <meta name="description" content="Achetez les produits Oraimo 100% originaux au Sénégal. Écouteurs, Powerbanks, Montres. Garantie 365 jours.">
-    
+    <title>Oraimo Sénégal — Boutique Oraimo au Sénégal</title>
+    <meta name="description" content="Achetez les produits Oraimo authentiques au Sénégal. Écouteurs, Powerbanks, Montres. Garantie 12 mois. Commande par WhatsApp.">
+    <link rel="canonical" href="https://oraimo.sn/">
+    <link rel="icon" type="image/png" href="logo oraimo.png">
+    <link rel="preload" as="image" href="hero-1.jpg">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Oraimo Sénégal — Boutique Oraimo">
+    <meta property="og:description" content="Écouteurs, Powerbanks, Montres Oraimo authentiques. Garantie 12 mois. Livraison Dakar & régions.">
+    <meta property="og:image" content="hero-1.jpg">
+    <meta property="og:url" content="https://oraimo.sn/">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
@@ -17,17 +25,15 @@
 
     <div class="top-bar">
         <span class="dot"></span>
-        <span>Livraison Dakar &amp; régions · Garantie 365 jours · Cash / Wave / OM</span>
+        <span>Livraison Dakar &amp; régions · Garantie 12 mois · Cash / Wave / OM</span>
     </div>
 
     <header class="header" id="header">
         <div class="header-inner">
             <div class="header-row">
-                <a href="#" class="brand" onclick="window.location.hash=''">
-                    <div class="brand-mark">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
-                    </div>
-                    <span class="brand-text">Oraimo<span class="brand-dot">.</span>SN</span>
+                <a href="#" class="brand" aria-label="Accueil Oraimo SN">
+                    <img src="logo oraimo.png" alt="Oraimo" class="brand-logo" width="96" height="32" onerror="this.style.display='none';var t=this.nextElementSibling;if(t)t.style.display='inline'">
+                    <span class="brand-text" style="display:none">Oraimo<span class="brand-dot">.</span>SN</span>
                 </a>
                 <div class="header-actions">
                     <button id="btn-orders" class="icon-btn glass-btn" aria-label="Mes commandes">
@@ -63,40 +69,39 @@
                 <div class="hero-visual">
                     <div class="hero-carousel" id="hero-carousel">
                         <div class="carousel-track">
-                            <img src="hero-1.jpg" alt="Oraimo" class="carousel-slide active" onerror="this.src='https://via.placeholder.com/400x500/0A0A0A/34D399?text=Oraimo'">
-                            <img src="hero-2.jpg" alt="Style" class="carousel-slide" onerror="this.src='https://via.placeholder.com/400x500/141414/FFFFFF?text=Oraimo+Style'">
-                            <img src="hero-3.jpg" alt="Montres" class="carousel-slide" onerror="this.src='https://via.placeholder.com/400x500/0A0A0A/34D399?text=Oraimo+Watch'">
+                            <!-- UTILISATION DE TES SUPERBES AFFICHES HERO -->
+                            <img src="hero-1.jpg" alt="Oraimo N°1" class="carousel-slide active" width="400" height="500">
+                            <img src="hero-2.jpg" alt="Son Style Arme" class="carousel-slide" width="400" height="500" loading="lazy">
+                            <img src="hero-3.jpg" alt="Intelligent Élégant Connecté" class="carousel-slide" width="400" height="500" loading="lazy">
                         </div>
-                        <div class="carousel-dots">
-                            <span class="c-dot active" onclick="setHeroSlide(0)"></span>
-                            <span class="c-dot" onclick="setHeroSlide(1)"></span>
-                            <span class="c-dot" onclick="setHeroSlide(2)"></span>
+                        <div class="carousel-dots" role="tablist" aria-label="Visuels">
+                            <button class="c-dot active" onclick="setHeroSlide(0)" aria-label="Visuel 1"></button>
+                            <button class="c-dot" onclick="setHeroSlide(1)" aria-label="Visuel 2"></button>
+                            <button class="c-dot" onclick="setHeroSlide(2)" aria-label="Visuel 3"></button>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- SECTION AFFICHES PUBLICITAIRES (Style Apple/Nike) -->
-        <section class="promo-banners">
-            <div class="promo-banner b1">
-                <div class="promo-content">
-                    <h3>L'expérience <br>Oraimo.</h3>
-                    <p>Plongez dans un son immersif avec la nouvelle gamme SpaceBuds.</p>
-                    <a href="#shop" onclick="filterCategory('earbuds')">Découvrir</a>
-                </div>
-            </div>
-            <div class="promo-banner b2">
-                <div class="promo-content">
-                    <h3>Prêt pour <br>l'aventure.</h3>
-                    <p>Ne tombez plus jamais en panne. Découvrez nos Powerbanks ultra-rapides.</p>
-                    <a href="#shop" onclick="filterCategory('powerbanks')">Voir les Powerbanks</a>
-                </div>
+        <section class="campaign c1">
+            <div class="campaign-content">
+                <span class="campaign-kicker">Campagne 2026</span>
+                <h2>L'expérience<br>SpaceBuds.</h2>
+                <p>Réduction de bruit active 52dB, boîtier interactif, 45h d'autonomie. Le futur de l'audio est là.</p>
+                <a href="#shop" class="btn-campaign" onclick="filterCategory('earbuds')">
+                    Découvrir
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
             </div>
         </section>
 
+        <section class="ad-marquee" aria-label="Galerie publicitaire">
+            <div class="ad-track" id="ad-track"></div>
+        </section>
+
         <div class="trust-strip">
-            <div class="trust-item"><span class="trust-icon">🛡</span><div><strong>100% Original</strong><span>Importation officielle</span></div></div>
+            <div class="trust-item"><span class="trust-icon">🛡</span><div><strong>Produits authentiques</strong><span>Garantie 12 mois</span></div></div>
             <div class="trust-item"><span class="trust-icon">🚚</span><div><strong>Livraison rapide</strong><span>Dakar 24h</span></div></div>
             <div class="trust-item"><span class="trust-icon">💳</span><div><strong>Paiement flexible</strong><span>Wave · OM · Cash</span></div></div>
             <div class="trust-item"><span class="trust-icon">💬</span><div><strong>Support WhatsApp</strong><span>7j/7</span></div></div>
@@ -108,70 +113,114 @@
                 <div class="results-count" id="results-count"></div>
             </div>
             <nav class="categories" id="category-pills" aria-label="Catégories"></nav>
+            <div class="toolbar">
+                <select id="sort-select" aria-label="Trier les produits">
+                    <option value="default">Recommandés</option>
+                    <option value="price-asc">Prix croissant</option>
+                    <option value="price-desc">Prix décroissant</option>
+                </select>
+                <select id="price-filter" aria-label="Filtrer par prix">
+                    <option value="all">Tous les prix</option>
+                    <option value="0-10000">Moins de 10 000 F</option>
+                    <option value="10000-25000">10 000 – 25 000 F</option>
+                    <option value="25000-999999">Plus de 25 000 F</option>
+                </select>
+            </div>
             <div class="product-grid" id="product-grid"></div>
+        </section>
+
+        <section class="ad-break b1">
+            <div class="ad-break-content">
+                <h2>La qualité, certifiée.</h2>
+                <p>Rejoignez des millions d'utilisateurs qui font confiance à Oraimo.</p>
+            </div>
+        </section>
+
+        <section class="campaign c2">
+            <div class="campaign-content">
+                <span class="campaign-kicker">Puissance illimitée</span>
+                <h2>Ne vous arrêtez<br>plus jamais.</h2>
+                <p>Powerbanks 20 000 mAh, charge rapide 30W, câble intégré. Prêt pour toutes vos aventures.</p>
+                <a href="#shop" class="btn-campaign" onclick="filterCategory('powerbanks')">
+                    Voir les Powerbanks
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+            </div>
+        </section>
+
+        <section class="ad-break b2">
+            <div class="ad-break-content">
+                <h2>L'univers Oraimo.</h2>
+                <p>Le style, la performance et l'innovation, réunis.</p>
+            </div>
         </section>
     </main>
 
     <main id="product-view" style="display:none;">
         <div class="product-page-container">
             <button class="btn-back" onclick="window.location.hash=''">← Retour au catalogue</button>
-
             <div class="product-gallery">
                 <div class="gallery-scroll" id="gallery-scroll"></div>
                 <div class="gallery-dots" id="gallery-dots"></div>
             </div>
-
             <div class="product-details">
                 <span class="pd-category" id="pd-category"></span>
                 <h1 class="pd-title" id="pd-title"></h1>
                 <div class="pd-price" id="pd-price"></div>
                 <div class="pd-badges" id="pd-tags"></div>
-
+                <div id="pd-stock" class="pd-stock"></div>
+                <div id="pd-variants"></div>
+                <div id="pd-variant-error" class="field-error" style="display:none">Veuillez choisir une variante.</div>
                 <div class="pd-actions">
                     <button class="btn-whatsapp btn-block" id="pd-add-to-cart">Ajouter au panier</button>
                 </div>
-
                 <div class="pd-section">
                     <h3>Description</h3>
                     <p class="pd-desc" id="pd-description"></p>
                     <ul class="pd-benefits" id="pd-benefits"></ul>
                 </div>
-
                 <div class="pd-section">
                     <h3>Caractéristiques</h3>
                     <ul class="pd-specs" id="pd-specs"></ul>
                 </div>
-
-                <div class="pd-section" style="border:none; padding-bottom:0;">
+                <div class="pd-section" id="pd-reviews-section" style="display:none">
                     <h3>Avis clients</h3>
                     <div id="pd-reviews" class="reviews-list"></div>
                 </div>
             </div>
         </div>
+        <div class="pd-related">
+            <div class="section-head"><div><span class="section-kicker">À découvrir</span><h2 class="section-title">Vous aimerez aussi</h2></div></div>
+            <div class="product-grid" id="pd-related-grid"></div>
+        </div>
     </main>
 
     <div class="overlay" id="cart-overlay"></div>
-    <aside class="cart" id="cart-drawer" aria-label="Panier">
+    <aside class="cart" id="cart-drawer" aria-label="Panier" aria-hidden="true">
         <div class="cart-top">
             <div><span class="cart-kicker" id="cart-step-title">Votre sélection</span><h2 class="cart-title">Panier</h2></div>
             <button class="icon-btn glass-btn" id="close-cart" aria-label="Fermer le panier">✕</button>
         </div>
-
         <div id="cart-step-1" style="display:flex; flex-direction:column; height:100%;">
             <div class="cart-items" id="cart-items-container"></div>
             <div class="cart-footer-step1">
-                <div class="cart-total"><span>Total</span><strong id="cart-total-price">0 FCFA</strong></div>
+                <div class="cart-total"><span>Sous-total</span><strong id="cart-total-price">0 FCFA</strong></div>
                 <button class="btn-primary" id="btn-go-to-checkout" style="width:100%; justify-content:center;">Passer la commande</button>
             </div>
         </div>
-
-        <div id="cart-step-2" class="cart-checkout" style="display:none; height:100%;">
+        <div id="cart-step-2" class="cart-checkout" style="display:none; height:100%; flex-direction:column;">
             <button class="btn-back-step" id="btn-back-to-cart">← Retour au panier</button>
-            
-            <div class="field"><label for="client-name">Nom complet</label><input type="text" id="client-name" placeholder="Ex. Abdoulaye Fall" autocomplete="name"></div>
-            <div class="field"><label for="client-phone">Téléphone</label><input type="tel" id="client-phone" placeholder="Ex. 77 123 45 67" autocomplete="tel"></div>
-            <div class="field"><label for="client-address">Ville / Quartier</label><input type="text" id="client-address" placeholder="Ex. Dakar, Plateau" autocomplete="street-address"></div>
-
+            <div class="field"><label for="client-name">Nom complet</label><input type="text" id="client-name" placeholder="Ex. Abdoulaye Fall" autocomplete="name"><div class="field-error" id="err-name"></div></div>
+            <div class="field"><label for="client-phone">Téléphone</label><input type="tel" id="client-phone" placeholder="Ex. 77 123 45 67" autocomplete="tel"><div class="field-error" id="err-phone"></div></div>
+            <div class="field"><label for="delivery-zone">Zone de livraison</label>
+                <select id="delivery-zone">
+                    <option value="dakar">Dakar (1 500 F)</option>
+                    <option value="regions">Autres régions (3 000 F)</option>
+                    <option value="retrait">Retrait sur place (gratuit)</option>
+                </select>
+            </div>
+            <div class="field"><label for="client-address" id="address-label">Ville / Quartier</label><input type="text" id="client-address" placeholder="Ex. Dakar, Plateau" autocomplete="street-address"><div class="field-error" id="err-address"></div></div>
+            <div class="checkout-recap" id="checkout-recap"></div>
             <div class="payment-group">
                 <span class="field-label">Contact préféré</span>
                 <div class="payment-grid" style="grid-template-columns: 1fr 1fr;">
@@ -179,7 +228,6 @@
                     <label class="pay-option"><input type="radio" name="contact" value="Appel direct"><span class="pay-card">Appel</span></label>
                 </div>
             </div>
-
             <div class="payment-group">
                 <span class="field-label">Mode de paiement</span>
                 <div class="payment-grid">
@@ -187,8 +235,8 @@
                     <label class="pay-option"><input type="radio" name="payment" value="Wave"><span class="pay-card">Wave</span></label>
                     <label class="pay-option"><input type="radio" name="payment" value="Orange Money"><span class="pay-card">OM</span></label>
                 </div>
+                <div id="payment-instructions" class="payment-instructions" style="display:none"></div>
             </div>
-
             <button class="btn-whatsapp" id="btn-checkout" style="margin-top:auto;">
                 <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M17.6 6.32A7.85 7.85 0 0 0 12.05 4a7.94 7.94 0 0 0-6.9 11.9L4 20l4.2-1.1a7.93 7.93 0 0 0 3.84.98h.01a7.94 7.94 0 0 0 5.55-13.56z"/></svg>
                 Commander sur WhatsApp
@@ -197,51 +245,57 @@
     </aside>
 
     <div class="overlay" id="orders-overlay"></div>
-    <div class="sheet" id="orders-modal">
+    <div class="sheet" id="orders-modal" aria-hidden="true">
         <div class="cart-top"><h2>Suivi de commandes</h2><button class="icon-btn glass-btn" id="close-orders" aria-label="Fermer">✕</button></div>
         <div class="orders-list" id="orders-list-container"></div>
     </div>
 
-    <!-- BARRE MOBILE FLOTTANTE MINIMALISTE -->
-    <div class="mobile-bar" id="mobile-bar" role="button" aria-label="Voir le panier">
-        <div class="mobile-bar-info">
-            <div class="mobile-bar-total" id="mobile-bar-total">0 FCFA</div>
-        </div>
+    <div class="overlay" id="info-overlay"></div>
+    <div class="sheet" id="info-modal" aria-hidden="true" style="max-height:85dvh;">
+        <div class="cart-top"><h2 id="info-title">Information</h2><button class="icon-btn glass-btn" id="close-info" aria-label="Fermer">✕</button></div>
+        <div class="info-content" id="info-content"></div>
+    </div>
+
+    <div class="mobile-bar" id="mobile-bar" role="button" tabindex="0" aria-label="Voir le panier">
+        <div class="mobile-bar-info"><div class="mobile-bar-total" id="mobile-bar-total">0 FCFA</div></div>
         <div class="mobile-bar-btn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
             Panier
         </div>
     </div>
 
+    <a href="#" id="whatsapp-float" class="whatsapp-float" target="_blank" rel="noopener" aria-label="Une question ? Contactez-nous sur WhatsApp">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M17.6 6.32A7.85 7.85 0 0 0 12.05 4a7.94 7.94 0 0 0-6.9 11.9L4 20l4.2-1.1a7.93 7.93 0 0 0 3.84.98h.01a7.94 7.94 0 0 0 5.55-13.56z"/></svg>
+        <span>Une question ?</span>
+    </a>
+
     <footer class="footer">
         <div class="footer-inner">
             <div class="footer-brand">
-                <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg></div>
+                <img src="logo oraimo.png" alt="Oraimo" class="brand-logo" width="96" height="32" onerror="this.style.display='none'">
                 <span class="brand-text">Oraimo<span class="brand-dot">.</span>SN</span>
             </div>
-            <p class="footer-desc">La boutique officielle de vos accessoires Oraimo au Sénégal. Produits 100% authentiques avec garantie.</p>
-            
+            <p class="footer-desc">Boutique Oraimo au Sénégal. Produits authentiques, garantie 12 mois, livraison Dakar &amp; régions.</p>
             <div class="footer-links">
                 <a href="#shop">Boutique</a>
-                <a href="#" onclick="alert('Page Livraison & Retours à venir.')">Livraison & Retours</a>
-                <a href="#" onclick="alert('Page Contact à venir.')">Contact</a>
+                <a href="#" onclick="openInfo('livraison');return false;">Livraison &amp; Retours</a>
+                <a href="#" onclick="openInfo('garantie');return false;">Garantie</a>
+                <a href="#" onclick="openInfo('contact');return false;">Contact</a>
+                <a href="#" onclick="openInfo('cgv');return false;">CGV / Mentions</a>
             </div>
-
-            <!-- SUPPRESSION DES EMOJIS ICI -->
             <div class="footer-socials">
-                <a href="#">Facebook</a>
-                <a href="#">Instagram</a>
-                <a href="#">TikTok</a>
+                <a href="#" id="social-facebook" target="_blank" rel="noopener">Facebook</a>
+                <a href="#" id="social-instagram" target="_blank" rel="noopener">Instagram</a>
+                <a href="#" id="social-tiktok" target="_blank" rel="noopener">TikTok</a>
             </div>
-            
             <div class="footer-bottom">
-                <span>© 2026 Oraimo Sénégal. Tous droits réservés.</span>
-                <span>Dakar, Sénégal</span>
+                <span>© 2026 Oraimo SN. Tous droits réservés.</span>
+                <span>Dakar, Sénégal · Lun–Sam, 9h–19h</span>
             </div>
         </div>
     </footer>
 
-    <div id="toast" class="toast">Article ajouté !</div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <script src="products.js"></script>
     <script src="app.js"></script>
