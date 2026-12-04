@@ -29,19 +29,19 @@ window.FALLBACK_IMG = FALLBACK_IMG;
 const AD_CARDS = [
   { src: "autres affiche pub (1).jpg", title: "SpaceBuds Pro.", sub: "L'expérience audio ultime.", alt: "Oraimo SpaceBuds" },
   { src: "autres affiche pub (2).jpg", title: "Design primé.", sub: "Un boîtier interactif unique.", alt: "Oraimo SpaceBuds Pack" },
-  { src: "autres affiche pub (3).jpg", title: "Technologie ANC.", sub: "Isolez-vous du bruit.", alt: "Oraimo SpaceBuds Tech" },
-  { src: "pub deco (5).jpg", title: "Son. Style. Âme.", sub: "L'expérience Oraimo.", alt: "Oraimo Style" },
-  { src: "pub deco (6).jpg", title: "La gamme complète.", sub: "Écouteurs et enceintes.", alt: "Oraimo Gamme" },
-  { src: "pub deco (7).jpg", title: "True Wireless.", sub: "La liberté sans fil.", alt: "Oraimo TWS" },
+  { src: "autres affiche pub (4).jpg", title: "Technologie ANC.", sub: "Isolez-vous du bruit.", alt: "Oraimo SpaceBuds Tech" },
+  { src: "pub deco  (5).jpg", title: "Son. Style. Âme.", sub: "L'expérience Oraimo.", alt: "Oraimo Style" },
+  { src: "pub deco  (6).jpg", title: "La gamme complète.", sub: "Écouteurs et enceintes.", alt: "Oraimo Gamme" },
+  { src: "pub deco  (7).jpg", title: "True Wireless.", sub: "La liberté sans fil.", alt: "Oraimo TWS" },
   { src: "pub oraimo (1).jpg", title: "Puissance maximale.", sub: "L'enceinte SpaceBox.", alt: "Oraimo SpaceBox" },
   { src: "pub oraimo (2).jpg", title: "À votre poignet.", sub: "Suivez votre santé.", alt: "Oraimo Watch Sport" },
   { src: "pub oraimo (3).jpg", title: "Confort absolu.", sub: "Écouteurs tour de cou.", alt: "Oraimo Neckband" },
   { src: "pub oraimo (4).jpg", title: "Intelligent. Élégant.", sub: "La nouvelle génération.", alt: "Oraimo Watch Connect" },
   { src: "pub oraimo (5).jpg", title: "Design remarquable.", sub: "Montre connectée.", alt: "Oraimo Watch Design" },
   { src: "pub affiche (2).jpg", title: "N°1 en Afrique.", sub: "La marque de confiance.", alt: "Oraimo N1" },
-  { src: "pub deco (1).jpg", title: "AirPods Style.", sub: "Une qualité audio pure.", alt: "Oraimo Airpods" },
-  { src: "pub deco (2).jpg", title: "Casque Premium.", sub: "Un son immersif.", alt: "Oraimo Casque" },
-  { src: "pub deco (3).jpg", title: "82h d'autonomie.", sub: "Le casque BoomPop Pro.", alt: "Oraimo BoomPop" }
+  { src: "pub deco  (1).jpg", title: "AirPods Style.", sub: "Une qualité audio pure.", alt: "Oraimo Airpods" },
+  { src: "pub deco  (2).jpg", title: "Casque Premium.", sub: "Un son immersif.", alt: "Oraimo Casque" },
+  { src: "pub deco  (3).jpg", title: "82h d'autonomie.", sub: "Le casque BoomPop Pro.", alt: "Oraimo BoomPop" }
 ];
 
 // Pages d'information (Modales)
