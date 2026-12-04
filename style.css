@@ -89,11 +89,8 @@ svg{display:block;flex-shrink:0}
 .campaign.c1{background-image:url('hero-1.jpg')}
 .campaign.c2{background-image:url('hero-2.jpg')}
 
-/* Marquee */
+/* Marquee (Nettoyé) */
 .ad-marquee{margin:var(--s6) 0;padding:var(--s2) 0;overflow:hidden;position:relative}
-.ad-marquee::before,.ad-marquee::after{content:'';position:absolute;top:0;bottom:0;width:60px;z-index:2;pointer-events:none}
-.ad-marquee::before{left:0;background:linear-gradient(to right,var(--bg),transparent)}
-.ad-marquee::after{right:0;background:linear-gradient(to left,var(--bg),transparent)}
 .ad-track{display:flex;gap:var(--s3);width:max-content;animation:marquee 45s linear infinite;padding:0 var(--s3);will-change:transform}
 .ad-marquee:hover .ad-track{animation-play-state:paused}
 @keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
