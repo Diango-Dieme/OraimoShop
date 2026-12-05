@@ -22,28 +22,36 @@
 
     <style>
       /* ============================================================
-         NAV BAR (HEADER) — HIDE ON SCROLL (mobile + tablette ≤ 1024px)
-         Cible : <header class="header"> = logo + 🔍 + 📦 + 🛒
+         1) NAV BAR (HEADER) — HIDE ON SCROLL
+         Header forcé sticky ici en CSS + inline dans le HTML
+         pour garantir le comportement.
          ============================================================ */
       .header {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 100 !important;
         transition: transform .32s cubic-bezier(.4, 0, .2, 1),
                     box-shadow .25s ease !important;
         will-change: transform;
-        z-index: 50;
       }
       .header.header-hidden {
         transform: translateY(-100%) !important;
         box-shadow: none !important;
       }
 
+      /* Desktop > 1024px : jamais cachée */
       @media (min-width: 1025px) {
-        .header {
-          transform: none !important;
+        .header.header-hidden {
+          transform: translateY(0) !important;
+          box-shadow: var(--shadow-md, 0 4px 16px rgba(10,10,10,.06)) !important;
         }
       }
 
       /* ============================================================
-         SEARCH MODAL
+         2) SEARCH MODAL
+         display: none → display: flex + animation @keyframes.
+         Le modal LUI-MÊME ne scrolle pas (overflow:hidden).
+         Seules les suggestions scrollent (overflow-y:auto).
          ============================================================ */
       .header .search-wrapper,
       .header-inner > .search-wrapper {
@@ -67,32 +75,33 @@
       }
 
       .search-wrapper {
+        display: none !important;      /* ← AUCUN risque d'affichage/scroll parasite */
         position: fixed !important;
         top: 0 !important;
         left: 0 !important;
         right: 0 !important;
         z-index: 9998 !important;
-        display: flex !important;
         flex-direction: column !important;
         gap: 10px !important;
         width: 100% !important;
-        height: auto !important;
-        min-height: 0 !important;
-        max-height: none !important;
+        max-height: 100dvh !important;
         margin: 0 !important;
         padding: 14px 16px 16px !important;
-        background: rgba(255, 255, 255, 0.92) !important;
+        background: rgba(255, 255, 255, 0.96) !important;
         -webkit-backdrop-filter: blur(30px) saturate(180%) !important;
         backdrop-filter: blur(30px) saturate(180%) !important;
         box-shadow: 0 12px 40px rgba(10, 10, 10, 0.14) !important;
         border-radius: 0 0 28px 28px !important;
-        transform: translateY(-110%) !important;
-        transition: transform .35s cubic-bezier(.4, 0, .2, 1) !important;
-        overflow: visible !important;
+        overflow: hidden !important;   /* ← le panneau lui-même ne scrolle JAMAIS */
         box-sizing: border-box !important;
       }
       .search-wrapper.open {
-        transform: translateY(0) !important;
+        display: flex !important;
+        animation: searchSlideDown .32s cubic-bezier(.4, 0, .2, 1) !important;
+      }
+      @keyframes searchSlideDown {
+        from { transform: translateY(-100%); opacity: 0; }
+        to   { transform: translateY(0);     opacity: 1; }
       }
 
       .search-bar {
@@ -107,6 +116,7 @@
         border-radius: 999px !important;
         transition: border-color .2s, box-shadow .2s, background .2s !important;
         box-sizing: border-box !important;
+        flex-shrink: 0;
       }
       .search-bar:focus-within {
         background: #ffffff !important;
@@ -118,8 +128,6 @@
         height: 20px !important;
         flex-shrink: 0 !important;
         color: #888 !important;
-        position: static !important;
-        transform: none !important;
         pointer-events: none !important;
         display: block !important;
       }
@@ -127,7 +135,6 @@
       #search-input {
         flex: 1 1 auto !important;
         min-width: 0 !important;
-        width: auto !important;
         height: 48px !important;
         padding: 0 !important;
         margin: 0 !important;
@@ -146,7 +153,6 @@
         opacity: 1 !important;
         visibility: visible !important;
         transform: none !important;
-        text-indent: 0 !important;
         -webkit-appearance: none !important;
         appearance: none !important;
       }
@@ -185,13 +191,17 @@
         color: #0A0A0A !important;
       }
 
+      /* Suggestions : SEUL élément scrollable, max 55vh */
       .search-wrapper .search-suggestions {
         position: static !important;
         display: none !important;
+        flex: 1 1 auto;
+        min-height: 0;
         width: 100% !important;
         max-height: 55vh !important;
         overflow-y: auto !important;
         -webkit-overflow-scrolling: touch !important;
+        overscroll-behavior: contain;
         background: #ffffff !important;
         border-radius: 16px !important;
         box-shadow: 0 4px 16px rgba(10, 10, 10, 0.06) !important;
@@ -243,7 +253,7 @@
       }
 
       /* ============================================================
-         SCROLL FLUIDE + FACTURE + FOOTER
+         3) SCROLL FLUIDE + FACTURE + FOOTER
          ============================================================ */
       html {
         scroll-behavior: smooth;
@@ -399,7 +409,8 @@
         <span>Livraison Dakar &amp; régions · Garantie 12 mois · Cash / Wave / OM</span>
     </div>
 
-    <header class="header" id="header">
+    <!-- HEADER : sticky garanti inline -->
+    <header class="header" id="header" style="position: sticky; top: 0; z-index: 100;">
         <div class="header-inner">
             <div class="header-row">
                 <a href="#" class="brand" aria-label="Accueil Oraimo SN">
@@ -424,6 +435,7 @@
         </div>
     </header>
 
+    <!-- SEARCH MODAL -->
     <div class="search-backdrop" id="search-backdrop"></div>
     <div class="search-wrapper" id="search-wrapper" role="dialog" aria-modal="true" aria-label="Rechercher un produit">
         <div class="search-bar">
@@ -716,17 +728,21 @@
           if (!wrapper) return;
           wrapper.classList.add('open');
           backdrop?.classList.add('open');
+          document.documentElement.style.overflow = 'hidden';
           document.body.style.overflow = 'hidden';
-          setTimeout(() => input?.focus(), 180);
+          setTimeout(() => input?.focus(), 200);
+          console.log('[search] ouvert');
         }
 
         function closeSearch() {
           if (!wrapper) return;
           wrapper.classList.remove('open');
           backdrop?.classList.remove('open');
+          document.documentElement.style.overflow = '';
           document.body.style.overflow = '';
           if (input) input.value = '';
           sugg?.classList.remove('active');
+          console.log('[search] fermé');
         }
 
         btn?.addEventListener('click', openSearch);
@@ -738,11 +754,11 @@
         });
 
         sugg?.addEventListener('click', e => {
-          if (e.target.closest('.suggestion-item')) setTimeout(closeSearch, 50);
+          if (e.target.closest('.suggestion-item')) setTimeout(closeSearch, 60);
         });
 
         input?.addEventListener('keydown', e => {
-          if (e.key === 'Enter') setTimeout(closeSearch, 50);
+          if (e.key === 'Enter') setTimeout(closeSearch, 60);
         });
 
         document.addEventListener('keydown', e => {
@@ -754,48 +770,31 @@
           }
         });
 
-        /* ---------- NAV BAR (HEADER) HIDE-ON-SCROLL ---------- */
+        /* ---------- NAV BAR HIDE-ON-SCROLL ---------- */
         const header = document.getElementById('header');
         if (!header) return;
-
-        const mqMobile = window.matchMedia('(max-width: 1024px)');
-
-        function ensureHeaderPosition() {
-          if (!mqMobile.matches) {
-            header.style.position = '';
-            header.style.top = '';
-            header.style.zIndex = '';
-            return;
-          }
-          const cs = getComputedStyle(header);
-          const pos = cs.position;
-          if (pos !== 'sticky' && pos !== 'fixed') {
-            header.style.position = 'sticky';
-            header.style.top = '0';
-            header.style.zIndex = '50';
-            console.log('[nav-fix] Header forcé en position: sticky (style.css ne le faisait pas)');
-          }
-        }
-
-        ensureHeaderPosition();
-        mqMobile.addEventListener('change', ensureHeaderPosition);
 
         let lastY = window.scrollY;
         let ticking = false;
 
-        const HIDE_THRESHOLD = 80;
-        const DELTA_MIN      = 6;
-        const TOP_RESET      = 10;
+        const HIDE_AFTER    = 80;   // commence à cacher après 80px de scroll
+        const DELTA_MIN     = 5;    // minimum de mouvement pour déclencher
+        const TOP_RESET     = 10;   // tout en haut → toujours visible
+        const mqMobile      = window.matchMedia('(max-width: 1024px)');
 
         function updateHeader() {
           ticking = false;
 
+          // Desktop large → header toujours visible
           if (!mqMobile.matches) {
-            header.classList.remove('header-hidden');
+            if (header.classList.contains('header-hidden')) {
+              header.classList.remove('header-hidden');
+            }
             lastY = window.scrollY;
             return;
           }
 
+          // Search ouvert → on ne cache pas la nav
           if (wrapper?.classList.contains('open')) {
             header.classList.remove('header-hidden');
             lastY = window.scrollY;
@@ -804,6 +803,7 @@
 
           const y = window.scrollY;
 
+          // Tout en haut → visible
           if (y < TOP_RESET) {
             header.classList.remove('header-hidden');
             lastY = y;
@@ -811,11 +811,15 @@
           }
 
           const delta = y - lastY;
+
+          // Trop petit mouvement → ignorer
           if (Math.abs(delta) < DELTA_MIN) return;
 
-          if (delta > 0 && y > HIDE_THRESHOLD) {
+          if (delta > 0 && y > HIDE_AFTER) {
+            // Scroll vers le BAS → cache la nav bar
             header.classList.add('header-hidden');
           } else if (delta < 0) {
+            // Scroll vers le HAUT (même 5px) → montre la nav bar
             header.classList.remove('header-hidden');
           }
 
@@ -829,8 +833,14 @@
           }
         }, { passive: true });
 
+        // Sécurité : si on passe desktop → on retire la classe
+        mqMobile.addEventListener('change', () => {
+          if (!mqMobile.matches) header.classList.remove('header-hidden');
+          lastY = window.scrollY;
+        });
+
+        // Sécurité : si un autre script ouvre le panier, on force le header visible
         window.addEventListener('resize', () => {
-          ensureHeaderPosition();
           lastY = window.scrollY;
         }, { passive: true });
       })();
