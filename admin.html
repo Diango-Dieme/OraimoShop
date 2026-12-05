@@ -191,15 +191,18 @@ svg{width:1em;height:1em;display:block}
 .sh-foot{flex:none;padding:var(--s3) var(--s5) var(--s4);border-top:1px solid var(--hairline);display:grid;gap:var(--s3)}
 .sh-foot .btn-main.go{background:var(--green);box-shadow:0 8px 28px var(--green-glow)}
 .sh-foot .btn-main.go:hover{background:var(--ink);box-shadow:var(--shadow-md)}
-.sub-row{display:flex;gap:var(--s2)}
-.sbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:13px 10px;border-radius:var(--r-full);font-size:14px;font-weight:700;
-  background:rgba(10,10,10,.05);text-decoration:none;color:var(--ink);transition:.25s var(--ease-out)}
+.sub-row{display:flex;gap:var(--s2);flex-wrap:wrap}
+.sbtn{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:6px;padding:13px 10px;border-radius:var(--r-full);font-size:14px;font-weight:700;
+  background:rgba(10,10,10,.05);text-decoration:none;color:var(--ink);transition:.25s var(--ease-out);min-width:0}
 .sbtn:hover{background:rgba(10,10,10,.09)}
 .sbtn:active{transform:scale(.96)}
-.sbtn svg{font-size:17px}
+.sbtn svg{font-size:17px;flex-shrink:0}
 .sbtn.wa{background:#25D366;color:#fff}
 .sbtn.no{color:var(--danger);background:rgba(239,68,68,.08)}
 .sbtn.no.armed{background:var(--danger);color:#fff}
+.sbtn.del{color:#fff;background:var(--danger);box-shadow:0 4px 14px rgba(239,68,68,.35)}
+.sbtn.del:hover{background:#DC2626}
+.sbtn.del.armed{background:#991B1B;box-shadow:0 0 0 3px rgba(239,68,68,.25),0 4px 14px rgba(239,68,68,.4)}
 
 #toast-a{position:fixed;z-index:50;left:50%;bottom:calc(112px + var(--safe-b));transform:translate(-50%,24px);padding:12px 22px;border-radius:var(--r-full);
   font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.45s var(--ease-out);max-width:calc(100% - 32px);text-align:center}
@@ -316,7 +319,8 @@ const P = {
   out:'<path d="M10 17l5-5-5-5M15 12H4M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
   eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-  inbox:'<path d="M3 13l3-8h12l3 8v6H3v-6z"/><path d="M3 13h5l1 3h6l1-3h5"/>'
+  inbox:'<path d="M3 13l3-8h12l3 8v6H3v-6z"/><path d="M3 13h5l1 3h6l1-3h5"/>',
+  trash:'<path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6M10 11v6M14 11v6"/>'
 };
 const ic = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
 const ST = {
@@ -356,6 +360,7 @@ async function rpc(fn, body){
 const fetchOrders = f => rpc('admin_get_orders', {p_password:adminPassword, p_status:f});
 const tryPassword = pwd => rpc('admin_get_orders', {p_password:pwd, p_status:'all'});
 const updateStatusRPC = (id, status) => rpc('admin_update_status', {p_password:adminPassword, p_order_id:id, p_status:status});
+const deleteOrderRPC = (id) => rpc('admin_delete_order', {p_password:adminPassword, p_order_id:id});
 
 function dropSession(){ localStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_TIME_KEY); }
 
@@ -508,6 +513,7 @@ function openSheet(){
       <a class="sbtn wa" target="_blank" rel="noopener" href="https://wa.me/${intl}?text=${msg}">${ic('wa')}WhatsApp</a>
       <button class="sbtn" data-copy>${ic('copy')}Copier réf.</button>
       ${o.status === 'pending' || o.status === 'confirmed' ? `<button class="sbtn no" data-act="cancelled">${ic('x')}Annuler</button>` : ''}
+      ${o.status === 'cancelled' ? `<button class="sbtn del" data-act="delete">${ic('trash')}Supprimer</button>` : ''}
     </div>`;
   $('#sheet').classList.add('open'); $('#scrim').classList.add('open');
 }
@@ -517,20 +523,57 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet()
 
 $('#sh-foot').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || !current) return;
+
+  /* --- Copier référence --- */
   if (b.hasAttribute('data-copy')) {
     try { await navigator.clipboard.writeText(current.order_ref); toast('Référence copiée : ' + current.order_ref); }
     catch { toast('Copie impossible : ' + current.order_ref); }
     return;
   }
+
   const act = b.dataset.act; if (!act) return;
+
+  /* --- Supprimer (2 clics) --- */
+  if (act === 'delete') {
+    if (!b.classList.contains('armed')) {
+      const originalHTML = b.innerHTML;
+      b.classList.add('armed');
+      b.innerHTML = ic('trash') + 'Confirmer';
+      b._armTimer = setTimeout(() => {
+        if (b.isConnected) {
+          b.classList.remove('armed');
+          b.innerHTML = originalHTML;
+        }
+      }, 4000);
+      return;
+    }
+    clearTimeout(b._armTimer);
+    b.disabled = true;
+    b.innerHTML = 'Suppression…';
+    try {
+      await deleteOrderRPC(current.id);
+      toast('🗑 Commande supprimée');
+      closeSheet();
+      loadOrders(activeFilter);
+    } catch (err) {
+      if (err.message === 'UNAUTHORIZED') { dropSession(); closeSheet(); showLogin(); }
+      else { toast('Erreur : ' + err.message); b.disabled = false; b.innerHTML = ic('trash') + 'Supprimer'; }
+    }
+    return;
+  }
+
+  /* --- Annuler (2 clics) --- */
   if (act === 'cancelled' && !b.classList.contains('armed')) {
     b.classList.add('armed'); b.textContent = 'Confirmer l’annulation';
     setTimeout(() => { if (b.isConnected) { b.classList.remove('armed'); b.innerHTML = ic('x') + 'Annuler'; } }, 3000);
     return;
   }
+
+  /* --- Confirmée / Livrée --- */
   try {
     await updateStatusRPC(current.id, act);
-    current.status = act; toast(act === 'confirmed' ? 'Commande confirmée' : act === 'delivered' ? 'Commande livrée' : 'Commande annulée');
+    current.status = act;
+    toast(act === 'confirmed' ? 'Commande confirmée' : act === 'delivered' ? 'Commande livrée' : 'Commande annulée');
     openSheet(); loadOrders(activeFilter);
   } catch (err) {
     if (err.message === 'UNAUTHORIZED') { dropSession(); closeSheet(); showLogin(); }
