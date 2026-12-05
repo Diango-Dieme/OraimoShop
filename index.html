@@ -23,16 +23,13 @@
     <style>
       /* ============================================================
          SEARCH MODAL — déployé par le bouton loupe du header.
-         Design : glass + pill, cohérent avec le reste du site.
          ============================================================ */
 
-      /* 1) On cache l'ancien .search-wrapper inline de style.css */
       .header .search-wrapper,
       .header-inner > .search-wrapper {
         display: none !important;
       }
 
-      /* 2) Backdrop (assombrit la page quand ouvert) */
       .search-backdrop {
         position: fixed !important;
         inset: 0 !important;
@@ -49,7 +46,6 @@
         pointer-events: auto !important;
       }
 
-      /* 3) Le panneau search — slide-down depuis le haut */
       .search-wrapper {
         position: fixed !important;
         top: 0 !important;
@@ -79,7 +75,6 @@
         transform: translateY(0) !important;
       }
 
-      /* 4) Barre pill qui contient l'icône + l'input + fermer */
       .search-bar {
         display: flex !important;
         align-items: center !important;
@@ -109,8 +104,6 @@
         display: block !important;
       }
 
-      /* 5) L'input — SEUL le texte est forcé visible.
-            Le look (border/bg/radius) est sur .search-bar. */
       #search-input {
         flex: 1 1 auto !important;
         min-width: 0 !important;
@@ -150,7 +143,6 @@
         appearance: none;
       }
 
-      /* 6) Bouton fermer */
       .search-close {
         width: 36px !important;
         height: 36px !important;
@@ -173,7 +165,6 @@
         color: #0A0A0A !important;
       }
 
-      /* 7) Suggestions — en flux sous la barre, scrollable */
       .search-wrapper .search-suggestions {
         position: static !important;
         display: none !important;
@@ -231,7 +222,21 @@
         font-size: 13px !important;
       }
 
-      /* 8) SCROLL FLUIDE */
+      /* ============================================================
+         HEADER HIDE-ON-SCROLL (mobile + tablette)
+         ============================================================ */
+      .header {
+        transition: transform .32s cubic-bezier(.4, 0, .2, 1),
+                    box-shadow .25s ease !important;
+        will-change: transform;
+      }
+      .header.header-hidden {
+        transform: translateY(-100%) !important;
+      }
+
+      /* ============================================================
+         SCROLL FLUIDE
+         ============================================================ */
       html {
         scroll-behavior: smooth;
         -webkit-text-size-adjust: 100%;
@@ -247,7 +252,7 @@
       .orders-list,
       .search-suggestions { -webkit-overflow-scrolling: touch; }
 
-      /* 9) FACTURE — modal scrollable */
+      /* FACTURE */
       .inv-timeline { display: flex; justify-content: space-between; position: relative; margin: 16px 0 24px; padding: 0 8px; }
       .inv-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 13px; border-bottom: 1px solid #f5f5f5; }
 
@@ -353,7 +358,7 @@
         .inv-ref-large { font-size: 16px; }
       }
 
-      /* 10) FOOTER */
+      /* FOOTER */
       .footer, footer.footer { margin-bottom: 0 !important; margin-top: 0 !important; }
       #mobile-bar:not(.active) { display: none !important; }
       @media (max-width: 768px) {
@@ -368,7 +373,7 @@
         pointer-events: none !important;
       }
 
-      /* 11) LIEN ADMIN */
+      /* LIEN ADMIN */
       a.admin-trigger {
         display: inline-block;
         text-decoration: none;
@@ -414,7 +419,7 @@
         </div>
     </header>
 
-    <!-- SEARCH MODAL (panneau déployable) -->
+    <!-- SEARCH MODAL -->
     <div class="search-backdrop" id="search-backdrop"></div>
     <div class="search-wrapper" id="search-wrapper" role="dialog" aria-modal="true" aria-label="Rechercher un produit">
         <div class="search-bar">
@@ -692,15 +697,16 @@
     <script src="products.js"></script>
     <script src="app.js"></script>
 
-    <!-- ===== SEARCH MODAL — ouverture / fermeture ===== -->
+    <!-- ===== SEARCH MODAL + HEADER HIDE-ON-SCROLL ===== -->
     <script>
       (function () {
-        const btn       = document.getElementById('btn-search');
-        const wrapper   = document.getElementById('search-wrapper');
-        const backdrop  = document.getElementById('search-backdrop');
-        const closeBtn  = document.getElementById('close-search');
-        const input     = document.getElementById('search-input');
-        const sugg      = document.getElementById('search-suggestions');
+        /* ---------- SEARCH MODAL ---------- */
+        const btn      = document.getElementById('btn-search');
+        const wrapper  = document.getElementById('search-wrapper');
+        const backdrop = document.getElementById('search-backdrop');
+        const closeBtn = document.getElementById('close-search');
+        const input    = document.getElementById('search-input');
+        const sugg     = document.getElementById('search-suggestions');
 
         function openSearch() {
           if (!wrapper) return;
@@ -717,8 +723,6 @@
           document.body.style.overflow = '';
           if (input) input.value = '';
           sugg?.classList.remove('active');
-          // Reset search query
-          try { window.dispatchEvent(new CustomEvent('oraimo:search-closed')); } catch (e) {}
         }
 
         btn?.addEventListener('click', openSearch);
@@ -729,21 +733,14 @@
           if (e.key === 'Escape' && wrapper?.classList.contains('open')) closeSearch();
         });
 
-        // Clic sur une suggestion → fermer la modale
         sugg?.addEventListener('click', e => {
-          if (e.target.closest('.suggestion-item')) {
-            setTimeout(closeSearch, 50);
-          }
+          if (e.target.closest('.suggestion-item')) setTimeout(closeSearch, 50);
         });
 
-        // Entrée dans l'input → fermer et scroll vers la boutique
         input?.addEventListener('keydown', e => {
-          if (e.key === 'Enter') {
-            setTimeout(closeSearch, 50);
-          }
+          if (e.key === 'Enter') setTimeout(closeSearch, 50);
         });
 
-        // Raccourci clavier : "/" ou Ctrl/Cmd+K pour ouvrir
         document.addEventListener('keydown', e => {
           const isMac = navigator.platform.toUpperCase().includes('MAC');
           const modifier = isMac ? e.metaKey : e.ctrlKey;
@@ -751,6 +748,71 @@
             e.preventDefault();
             openSearch();
           }
+        });
+
+        /* ---------- HEADER HIDE-ON-SCROLL ---------- */
+        const header = document.getElementById('header');
+        if (!header) return;
+
+        let lastY = window.scrollY;
+        let ticking = false;
+
+        const HIDE_THRESHOLD = 80;   // ne rien cacher avant 80px de scroll
+        const DELTA_MIN      = 6;    // minimum de pixels pour déclencher
+        const TOP_RESET      = 10;   // tout en haut → toujours visible
+        const mqMobile       = window.matchMedia('(max-width: 1024px)');
+
+        function updateHeader() {
+          ticking = false;
+
+          // Desktop → header toujours visible
+          if (!mqMobile.matches) {
+            header.classList.remove('header-hidden');
+            lastY = window.scrollY;
+            return;
+          }
+
+          // Modale search ouverte → ne pas cacher
+          if (wrapper?.classList.contains('open')) {
+            header.classList.remove('header-hidden');
+            lastY = window.scrollY;
+            return;
+          }
+
+          const y = window.scrollY;
+
+          // Tout en haut → visible
+          if (y < TOP_RESET) {
+            header.classList.remove('header-hidden');
+            lastY = y;
+            return;
+          }
+
+          const delta = y - lastY;
+          if (Math.abs(delta) < DELTA_MIN) return;
+
+          if (delta > 0 && y > HIDE_THRESHOLD) {
+            // Scroll bas → on cache
+            header.classList.add('header-hidden');
+          } else if (delta < 0) {
+            // Scroll haut → on montre
+            header.classList.remove('header-hidden');
+          }
+
+          lastY = y;
+        }
+
+        window.addEventListener('scroll', () => {
+          if (!ticking) {
+            requestAnimationFrame(updateHeader);
+            ticking = true;
+          }
+        }, { passive: true });
+
+        // Changement de breakpoint (rotation, resize)
+        mqMobile.addEventListener('change', () => {
+          if (!mqMobile.matches) header.classList.remove('header-hidden');
+          lastY = window.scrollY;
         });
       })();
     </script>
