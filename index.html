@@ -20,87 +20,365 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 
-    <!-- ============ FIX RECHERCHE + SCROLL + FACTURE ============ -->
     <style>
-      /* Recherche — visibilité forcée */
-      #search-input{
-        color:#0A0A0A !important;
-        -webkit-text-fill-color:#0A0A0A !important;
-        caret-color:#10B981 !important;
-        background:#ffffff !important;
-        opacity:1 !important;
-        visibility:visible !important;
-        text-indent:0 !important;
-        text-shadow:none !important;
-        letter-spacing:normal !important;
-        font-size:15px !important;
-        min-height:44px !important;
+      /* ============================================================
+         SEARCH MODAL — déployé par le bouton loupe du header.
+         Design : glass + pill, cohérent avec le reste du site.
+         ============================================================ */
+
+      /* 1) On cache l'ancien .search-wrapper inline de style.css */
+      .header .search-wrapper,
+      .header-inner > .search-wrapper {
+        display: none !important;
       }
-      #search-input::placeholder{
-        color:#888 !important;
-        -webkit-text-fill-color:#888 !important;
-        opacity:1 !important;
+
+      /* 2) Backdrop (assombrit la page quand ouvert) */
+      .search-backdrop {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 9997 !important;
+        background: rgba(10, 10, 10, 0.32) !important;
+        -webkit-backdrop-filter: blur(4px) !important;
+        backdrop-filter: blur(4px) !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        transition: opacity .3s ease !important;
       }
-      #search-input::-webkit-search-cancel-button{
-        -webkit-appearance:none;appearance:none;
+      .search-backdrop.open {
+        opacity: 1 !important;
+        pointer-events: auto !important;
       }
-      .search-wrapper{position:relative !important;overflow:visible !important;z-index:100 !important}
-      .search-wrapper .search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);
-        pointer-events:none;z-index:3;color:#666}
 
-      /* Dropdown suggestions */
-      .search-suggestions{
-        position:absolute !important;top:calc(100% + 4px) !important;left:0 !important;right:0 !important;
-        background:#ffffff !important;border-radius:14px !important;
-        box-shadow:0 12px 32px rgba(0,0,0,.15) !important;
-        max-height:340px !important;overflow-y:auto !important;
-        z-index:99999 !important;display:none !important;
-        border:1px solid #eee !important;
-        -webkit-overflow-scrolling:touch;
+      /* 3) Le panneau search — slide-down depuis le haut */
+      .search-wrapper {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 9998 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 14px 16px 16px !important;
+        background: rgba(255, 255, 255, 0.92) !important;
+        -webkit-backdrop-filter: blur(30px) saturate(180%) !important;
+        backdrop-filter: blur(30px) saturate(180%) !important;
+        box-shadow: 0 12px 40px rgba(10, 10, 10, 0.14) !important;
+        border-radius: 0 0 28px 28px !important;
+        transform: translateY(-110%) !important;
+        transition: transform .35s cubic-bezier(.4, 0, .2, 1) !important;
+        overflow: visible !important;
+        box-sizing: border-box !important;
       }
-      .search-suggestions.active{display:block !important}
-      .suggestion-item{display:flex !important;gap:12px !important;padding:10px 14px !important;
-        cursor:pointer !important;align-items:center !important;min-height:60px !important;
-        border-bottom:1px solid #f5f5f5 !important;transition:background .15s}
-      .suggestion-item:last-child{border-bottom:none !important}
-      .suggestion-item:hover,.suggestion-item:active{background:#f5f5f5 !important}
-      .suggestion-item img{width:42px !important;height:42px !important;object-fit:cover !important;
-        border-radius:8px !important;flex-shrink:0 !important;background:#f0f0f0 !important}
-      .suggestion-item .sn{font-size:13px !important;font-weight:600 !important;color:#0A0A0A !important;line-height:1.3 !important}
-      .suggestion-item .sp{font-size:12px !important;color:#10B981 !important;font-weight:700 !important;margin-top:2px !important}
-      .suggestion-empty{padding:16px !important;text-align:center !important;color:#888 !important;font-size:13px !important}
+      .search-wrapper.open {
+        transform: translateY(0) !important;
+      }
 
-      /* Ne pas clipper le dropdown */
-      header,.header,.header-inner,.header-row{overflow:visible !important}
+      /* 4) Barre pill qui contient l'icône + l'input + fermer */
+      .search-bar {
+        display: flex !important;
+        align-items: center !important;
+        gap: 12px !important;
+        width: 100% !important;
+        min-height: 50px !important;
+        padding: 0 6px 0 18px !important;
+        background: rgba(245, 244, 240, 0.9) !important;
+        border: 1.5px solid transparent !important;
+        border-radius: 999px !important;
+        transition: border-color .2s, box-shadow .2s, background .2s !important;
+        box-sizing: border-box !important;
+      }
+      .search-bar:focus-within {
+        background: #ffffff !important;
+        border-color: #10B981 !important;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12) !important;
+      }
+      .search-bar .sb-icon {
+        width: 20px !important;
+        height: 20px !important;
+        flex-shrink: 0 !important;
+        color: #888 !important;
+        position: static !important;
+        transform: none !important;
+        pointer-events: none !important;
+        display: block !important;
+      }
 
-      /* Scroll mobile fluide */
-      html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-      body{-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
-      .cart-items,.orders-list,.search-suggestions{-webkit-overflow-scrolling:touch}
+      /* 5) L'input — SEUL le texte est forcé visible.
+            Le look (border/bg/radius) est sur .search-bar. */
+      #search-input {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        width: auto !important;
+        height: 48px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        outline: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        font-family: inherit !important;
+        font-size: 16px !important;
+        font-weight: 500 !important;
+        line-height: 1.4 !important;
+        color: #0A0A0A !important;
+        -webkit-text-fill-color: #0A0A0A !important;
+        caret-color: #10B981 !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        text-indent: 0 !important;
+        -webkit-appearance: none !important;
+        appearance: none !important;
+      }
+      #search-input::placeholder {
+        color: #888 !important;
+        -webkit-text-fill-color: #888 !important;
+        opacity: 1 !important;
+      }
+      #search-input::-webkit-search-cancel-button,
+      #search-input::-webkit-search-decoration,
+      #search-input::-webkit-search-results-button,
+      #search-input::-webkit-search-results-decoration {
+        -webkit-appearance: none;
+        appearance: none;
+      }
 
-      /* Facture / timeline */
-      .inv-timeline{display:flex;justify-content:space-between;position:relative;margin:16px 0 24px;padding:0 8px}
-      .inv-timeline::before{content:'';position:absolute;top:13px;left:20px;right:20px;height:2px;background:#e5e5e5;z-index:0}
-      .inv-progress{position:absolute;top:13px;left:20px;height:2px;background:#10B981;z-index:0;transition:width .8s ease;border-radius:2px}
-      .inv-step{display:flex;flex-direction:column;align-items:center;gap:8px;z-index:1;flex:1}
-      .inv-dot{width:28px;height:28px;border-radius:50%;background:#e5e5e5;display:flex;align-items:center;justify-content:center;font-size:13px;color:#999;border:2px solid white;transition:all .3s}
-      .inv-step.done .inv-dot{background:#10B981;color:white;box-shadow:0 0 0 2px #D1FAE5}
-      .inv-step.current .inv-dot{animation:inv-pulse 1.5s infinite}
-      @keyframes inv-pulse{0%,100%{box-shadow:0 0 0 2px #D1FAE5}50%{box-shadow:0 0 0 6px rgba(16,185,129,.25)}}
-      .inv-label{font-size:10px;font-weight:700;color:#999;text-align:center;text-transform:uppercase;letter-spacing:.04em}
-      .inv-step.done .inv-label,.inv-step.current .inv-label{color:#0A0A0A}
+      /* 6) Bouton fermer */
+      .search-close {
+        width: 36px !important;
+        height: 36px !important;
+        min-width: 36px !important;
+        border-radius: 50% !important;
+        display: grid !important;
+        place-items: center !important;
+        background: rgba(10, 10, 10, 0.06) !important;
+        color: #555 !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        flex-shrink: 0 !important;
+        cursor: pointer !important;
+        border: 0 !important;
+        padding: 0 !important;
+        transition: background .15s !important;
+      }
+      .search-close:hover {
+        background: rgba(10, 10, 10, 0.12) !important;
+        color: #0A0A0A !important;
+      }
 
-      .inv-head{text-align:center;padding:16px 0;border-bottom:2px dashed #e5e5e5;margin-bottom:16px}
-      .inv-ref-badge{display:inline-block;background:#0A0A0A;color:#fff;padding:10px 22px;border-radius:12px;font-size:20px;font-weight:800;letter-spacing:.08em;margin-top:10px}
-      .inv-copy{display:block;margin:12px auto 0;background:#f3f4f6;border:none;padding:8px 16px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
-      .inv-row{display:flex;justify-content:space-between;padding:8px 0;font-size:13px;border-bottom:1px solid #f5f5f5}
-      .inv-row.total{border-bottom:none;border-top:2px solid #0A0A0A;margin-top:8px;padding-top:12px;font-size:16px;font-weight:800}
-      .inv-block{margin:16px 0;padding:12px;background:#fafafa;border-radius:10px;font-size:13px;line-height:1.7}
+      /* 7) Suggestions — en flux sous la barre, scrollable */
+      .search-wrapper .search-suggestions {
+        position: static !important;
+        display: none !important;
+        width: 100% !important;
+        max-height: 55vh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        background: #ffffff !important;
+        border-radius: 16px !important;
+        box-shadow: 0 4px 16px rgba(10, 10, 10, 0.06) !important;
+        border: 1px solid rgba(10, 10, 10, 0.05) !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+      }
+      .search-wrapper .search-suggestions.active {
+        display: block !important;
+      }
 
-      .track-input-wrap{display:flex;gap:8px;margin-bottom:16px}
-      .track-input-wrap input{flex:1;padding:12px 14px;border-radius:10px;border:1.5px solid #ddd;font-size:15px;color:#0A0A0A;background:#fafafa;-webkit-text-fill-color:#0A0A0A}
-      .track-input-wrap input:focus{outline:none;border-color:#10B981;background:white}
-      .track-input-wrap button{background:#0A0A0A;color:white;border:none;padding:12px 20px;border-radius:10px;font-weight:700;cursor:pointer}
+      .suggestion-item {
+        display: flex !important;
+        gap: 12px !important;
+        padding: 12px 16px !important;
+        cursor: pointer !important;
+        align-items: center !important;
+        border-bottom: 1px solid rgba(10, 10, 10, 0.06) !important;
+        transition: background .15s !important;
+      }
+      .suggestion-item:last-child { border-bottom: none !important; }
+      .suggestion-item:hover,
+      .suggestion-item:active { background: rgba(10, 10, 10, 0.04) !important; }
+      .suggestion-item img {
+        width: 44px !important;
+        height: 44px !important;
+        object-fit: cover !important;
+        border-radius: 10px !important;
+        background: #f0f0f0 !important;
+        flex-shrink: 0 !important;
+      }
+      .suggestion-item .sn {
+        font-size: 14px !important;
+        font-weight: 600 !important;
+        color: #0A0A0A !important;
+        line-height: 1.3 !important;
+      }
+      .suggestion-item .sp {
+        font-size: 12px !important;
+        color: #10B981 !important;
+        font-weight: 700 !important;
+        margin-top: 2px !important;
+      }
+      .suggestion-empty {
+        padding: 20px !important;
+        text-align: center !important;
+        color: #888 !important;
+        font-size: 13px !important;
+      }
+
+      /* 8) SCROLL FLUIDE */
+      html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        overflow-x: hidden;
+      }
+      body {
+        -webkit-overflow-scrolling: touch;
+        margin-bottom: 0 !important;
+        padding-bottom: 0 !important;
+      }
+      .cart-items,
+      .orders-list,
+      .search-suggestions { -webkit-overflow-scrolling: touch; }
+
+      /* 9) FACTURE — modal scrollable */
+      .inv-timeline { display: flex; justify-content: space-between; position: relative; margin: 16px 0 24px; padding: 0 8px; }
+      .inv-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 13px; border-bottom: 1px solid #f5f5f5; }
+
+      .track-input-wrap { display: flex; gap: 8px; margin-bottom: 16px; }
+      .track-input-wrap input {
+        flex: 1; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #ddd;
+        font-size: 15px; color: #0A0A0A; background: #fafafa; -webkit-text-fill-color: #0A0A0A;
+      }
+      .track-input-wrap input:focus { outline: none; border-color: #10B981; background: white; }
+      .track-input-wrap button {
+        background: #0A0A0A; color: white; border: none; padding: 12px 20px;
+        border-radius: 10px; font-weight: 700; cursor: pointer;
+      }
+
+      #invoice-modal {
+        display: flex !important;
+        flex-direction: column !important;
+        max-height: 92dvh !important;
+        overflow: hidden !important;
+      }
+      #invoice-content {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        padding: 0 16px 24px !important;
+      }
+      #invoice-modal .cart-top { flex-shrink: 0; }
+
+      .inv-compact { display: flex; flex-direction: column; gap: 12px; padding: 4px 0; }
+      .inv-header-compact {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+        padding: 12px; background: #F5F4F0; border-radius: 12px;
+      }
+      .inv-ref-large {
+        font-size: 18px; font-weight: 800; letter-spacing: .05em;
+        flex: 1 1 auto; min-width: 0; word-break: break-all;
+      }
+      .inv-status-pill {
+        padding: 4px 10px; border-radius: 999px;
+        font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
+      }
+      .inv-status-pending   { background: #FEF3C7; color: #92400E; }
+      .inv-status-confirmed { background: #D1FAE5; color: #065F46; }
+      .inv-status-delivered { background: #DBEAFE; color: #1E40AF; }
+      .inv-status-cancelled { background: #FEE2E2; color: #991B1B; }
+      .inv-copy-mini {
+        background: #0A0A0A; color: white; border: none; padding: 6px 12px;
+        border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+      }
+      .inv-mini-timeline {
+        display: flex; align-items: center; gap: 4px;
+        padding: 8px 6px; background: #FAFAFA; border-radius: 10px;
+      }
+      .inv-mini-step {
+        flex: 1; text-align: center; font-size: 10px; font-weight: 600;
+        color: #999; padding: 5px 4px; border-radius: 6px; line-height: 1.3;
+      }
+      .inv-mini-step.done { color: #065F46; background: #D1FAE5; font-weight: 700; }
+      .inv-mini-arrow { color: #ccc; font-size: 9px; flex-shrink: 0; }
+      .inv-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px; }
+      .inv-info-grid > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+      .inv-lbl {
+        font-size: 10px; color: #888; text-transform: uppercase;
+        letter-spacing: .05em; font-weight: 700;
+      }
+      .inv-val { font-weight: 600; color: #0A0A0A; word-break: break-word; }
+      .inv-address {
+        padding: 10px 12px; background: #FAFAFA; border-radius: 8px;
+        font-size: 13px; color: #0A0A0A;
+      }
+      .inv-items-compact {
+        display: flex; flex-direction: column; gap: 6px;
+        padding: 10px 12px; background: #FAFAFA; border-radius: 10px;
+      }
+      .inv-item-line { display: flex; align-items: baseline; gap: 6px; font-size: 12px; }
+      .inv-item-name {
+        flex: 1 1 auto; min-width: 0;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      }
+      .inv-variant {
+        font-size: 10px; color: #888; background: #eee;
+        padding: 1px 5px; border-radius: 4px; margin-left: 3px;
+      }
+      .inv-item-qty { color: #666; font-size: 11px; flex-shrink: 0; }
+      .inv-item-price { font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+      .inv-total-compact {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 14px 16px; background: #0A0A0A; color: white; border-radius: 12px;
+      }
+      .inv-total-compact span {
+        font-size: 11px; text-transform: uppercase; letter-spacing: .06em; opacity: .85; font-weight: 700;
+      }
+      .inv-total-compact strong { font-size: 22px; font-weight: 800; }
+      .inv-footnote {
+        text-align: center; font-size: 11px; color: #888;
+        line-height: 1.5; padding: 0 8px; margin: 0;
+      }
+
+      @media (max-width: 400px) {
+        .inv-info-grid { grid-template-columns: 1fr; }
+        .inv-ref-large { font-size: 16px; }
+      }
+
+      /* 10) FOOTER */
+      .footer, footer.footer { margin-bottom: 0 !important; margin-top: 0 !important; }
+      #mobile-bar:not(.active) { display: none !important; }
+      @media (max-width: 768px) {
+        body:has(#mobile-bar.active) { padding-bottom: 84px !important; }
+      }
+      #toast:not(.active) {
+        position: fixed !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        pointer-events: none !important;
+      }
+
+      /* 11) LIEN ADMIN */
+      a.admin-trigger {
+        display: inline-block;
+        text-decoration: none;
+        color: inherit;
+        cursor: pointer;
+        padding: 0 4px;
+        font-weight: 700;
+        transition: opacity .2s;
+      }
+      a.admin-trigger:hover { opacity: .5; }
     </style>
 </head>
 <body>
@@ -119,6 +397,11 @@
                     <span class="brand-text" style="display:none">Oraimo<span class="brand-dot">.</span>SN</span>
                 </a>
                 <div class="header-actions">
+                    <button id="btn-search" class="icon-btn glass-btn" aria-label="Rechercher" type="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                        </svg>
+                    </button>
                     <button id="btn-orders" class="icon-btn glass-btn" aria-label="Mes commandes">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
                     </button>
@@ -128,13 +411,19 @@
                     </button>
                 </div>
             </div>
-            <div class="search-wrapper">
-                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-                <input type="search" id="search-input" placeholder="Rechercher un produit..." aria-label="Rechercher" autocomplete="off" style="color:#0A0A0A;background:#fff;-webkit-text-fill-color:#0A0A0A;opacity:1;">
-                <div class="search-suggestions" id="search-suggestions"></div>
-            </div>
         </div>
     </header>
+
+    <!-- SEARCH MODAL (panneau déployable) -->
+    <div class="search-backdrop" id="search-backdrop"></div>
+    <div class="search-wrapper" id="search-wrapper" role="dialog" aria-modal="true" aria-label="Rechercher un produit">
+        <div class="search-bar">
+            <svg class="sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="search" id="search-input" placeholder="Rechercher un produit..." aria-label="Rechercher" autocomplete="off">
+            <button type="button" class="search-close" id="close-search" aria-label="Fermer la recherche">✕</button>
+        </div>
+        <div class="search-suggestions" id="search-suggestions"></div>
+    </div>
 
     <main id="catalog-view">
         <section class="hero">
@@ -344,12 +633,12 @@
     </div>
 
     <div class="overlay" id="invoice-overlay"></div>
-    <div class="sheet" id="invoice-modal" aria-hidden="true" style="max-height:90dvh;">
+    <div class="sheet" id="invoice-modal" aria-hidden="true">
         <div class="cart-top">
             <h2>Ma facture</h2>
             <button class="icon-btn glass-btn" id="close-invoice" aria-label="Fermer">✕</button>
         </div>
-        <div id="invoice-content" style="padding:0 16px 24px;"></div>
+        <div id="invoice-content"></div>
     </div>
 
     <div class="overlay" id="info-overlay"></div>
@@ -391,7 +680,7 @@
                 <a href="#" id="social-tiktok" target="_blank" rel="noopener">TikTok</a>
             </div>
             <div class="footer-bottom">
-                <span>© 2026 Oraimo SN. Tous droits réservés<span class="admin-trigger" id="admin-trigger" title="" aria-hidden="true">·</span></span>
+                <span>© 2026 Oraimo SN. Tous droits réservés<a href="admin.html" class="admin-trigger" id="admin-trigger" title="Espace administrateur" aria-label="Espace administrateur">·</a></span>
                 <span>Dakar, Sénégal · Lun–Sam, 9h–19h</span>
             </div>
         </div>
@@ -402,5 +691,68 @@
     <script src="supabase-config.js"></script>
     <script src="products.js"></script>
     <script src="app.js"></script>
+
+    <!-- ===== SEARCH MODAL — ouverture / fermeture ===== -->
+    <script>
+      (function () {
+        const btn       = document.getElementById('btn-search');
+        const wrapper   = document.getElementById('search-wrapper');
+        const backdrop  = document.getElementById('search-backdrop');
+        const closeBtn  = document.getElementById('close-search');
+        const input     = document.getElementById('search-input');
+        const sugg      = document.getElementById('search-suggestions');
+
+        function openSearch() {
+          if (!wrapper) return;
+          wrapper.classList.add('open');
+          backdrop?.classList.add('open');
+          document.body.style.overflow = 'hidden';
+          setTimeout(() => input?.focus(), 180);
+        }
+
+        function closeSearch() {
+          if (!wrapper) return;
+          wrapper.classList.remove('open');
+          backdrop?.classList.remove('open');
+          document.body.style.overflow = '';
+          if (input) input.value = '';
+          sugg?.classList.remove('active');
+          // Reset search query
+          try { window.dispatchEvent(new CustomEvent('oraimo:search-closed')); } catch (e) {}
+        }
+
+        btn?.addEventListener('click', openSearch);
+        closeBtn?.addEventListener('click', closeSearch);
+        backdrop?.addEventListener('click', closeSearch);
+
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && wrapper?.classList.contains('open')) closeSearch();
+        });
+
+        // Clic sur une suggestion → fermer la modale
+        sugg?.addEventListener('click', e => {
+          if (e.target.closest('.suggestion-item')) {
+            setTimeout(closeSearch, 50);
+          }
+        });
+
+        // Entrée dans l'input → fermer et scroll vers la boutique
+        input?.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            setTimeout(closeSearch, 50);
+          }
+        });
+
+        // Raccourci clavier : "/" ou Ctrl/Cmd+K pour ouvrir
+        document.addEventListener('keydown', e => {
+          const isMac = navigator.platform.toUpperCase().includes('MAC');
+          const modifier = isMac ? e.metaKey : e.ctrlKey;
+          if (modifier && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            openSearch();
+          }
+        });
+      })();
+    </script>
 </body>
 </html>

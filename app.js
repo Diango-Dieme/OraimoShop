@@ -1,5 +1,5 @@
 // =============================================
-//  ORAIMO SN — Logique (v11 — Search fix + Suivi/Facture)
+//  ORAIMO SN — Logique (v12 — Facture compacte + Admin link fix)
 // =============================================
 
 const WHATSAPP_NUMBER = "221776853433";
@@ -195,11 +195,7 @@ window.filterCategory = (cat) => {
 
 function getFilteredProducts() {
   let list = [...ORAIMO_PRODUCTS];
-
-  if (currentCategory !== 'all') {
-    list = list.filter(p => p.category === currentCategory);
-  }
-
+  if (currentCategory !== 'all') list = list.filter(p => p.category === currentCategory);
   if (searchQuery) {
     const q = searchQuery.toLowerCase();
     list = list.filter(p =>
@@ -208,15 +204,12 @@ function getFilteredProducts() {
       (p.tags || []).some(t => t.toLowerCase().includes(q))
     );
   }
-
   if (currentPriceFilter !== 'all') {
     const [min, max] = currentPriceFilter.split('-').map(Number);
     list = list.filter(p => p.price >= min && p.price <= max);
   }
-
   if (currentSort === 'price-asc')       list.sort((a, b) => a.price - b.price);
   else if (currentSort === 'price-desc') list.sort((a, b) => b.price - a.price);
-
   return list;
 }
 
@@ -249,41 +242,27 @@ function renderProducts() {
   const grid = $('product-grid');
   const count = $('results-count');
   if (!grid) return;
-
   const products = getFilteredProducts();
-
-  if (count) {
-    count.textContent = `${products.length} produit${products.length > 1 ? 's' : ''}`;
-  }
-
+  if (count) count.textContent = `${products.length} produit${products.length > 1 ? 's' : ''}`;
   if (!products.length) {
     grid.innerHTML = '<p class="empty-msg" style="grid-column:1/-1;padding:32px;text-align:center;color:#999">Aucun produit ne correspond à votre recherche.</p>';
     return;
   }
-
   grid.innerHTML = products.map(productCardHtml).join('');
 }
 
-window.openProduct = (id) => {
-  window.location.hash = 'product/' + id;
-};
+window.openProduct = (id) => { window.location.hash = 'product/' + id; };
 
 window.quickAdd = (id) => {
   const p = ORAIMO_PRODUCTS.find(x => x.id === id);
   if (!p) return;
-  if (p.variants && p.variants.length > 0) {
-    window.openProduct(id);
-    return;
-  }
+  if (p.variants && p.variants.length > 0) { window.openProduct(id); return; }
   addToCart(id, null);
 };
 
 function showProductView(id) {
   const p = ORAIMO_PRODUCTS.find(x => x.id === id);
-  if (!p) {
-    window.location.hash = '';
-    return;
-  }
+  if (!p) { window.location.hash = ''; return; }
 
   $('catalog-view').style.display = 'none';
   $('product-view').style.display = 'block';
@@ -384,11 +363,8 @@ function hideProductView() {
 
 function handleRoute() {
   const hash = window.location.hash;
-  if (hash.startsWith('#product/')) {
-    showProductView(hash.replace('#product/', ''));
-  } else {
-    hideProductView();
-  }
+  if (hash.startsWith('#product/')) showProductView(hash.replace('#product/', ''));
+  else hideProductView();
 }
 
 function addToCart(productId, variant) {
@@ -402,7 +378,6 @@ function addToCart(productId, variant) {
   const existing = cart.find(i => i.key === key);
   if (existing) existing.qty += 1;
   else cart.push({ key, id: productId, variant: variant || '', qty: 1 });
-
   persistCart();
   updateCartUI();
   showToast('Ajouté au panier ✓');
@@ -426,7 +401,6 @@ function cartSubtotal() {
 
 function updateCartUI() {
   cart = cart.filter(i => ORAIMO_PRODUCTS.some(p => p.id === i.id));
-
   const count = cart.reduce((s, i) => s + i.qty, 0);
   const badge = $('cart-count');
   if (badge) badge.textContent = count;
@@ -460,10 +434,8 @@ function updateCartUI() {
   const sub = cartSubtotal();
   const totalEl = $('cart-total-price');
   if (totalEl) totalEl.textContent = formatPrice(sub);
-
   const checkoutBtn = $('btn-go-to-checkout');
   if (checkoutBtn) checkoutBtn.disabled = !cart.length;
-
   const mobileTotal = $('mobile-bar-total');
   if (mobileTotal) mobileTotal.textContent = formatPrice(sub);
   const mobileBar = $('mobile-bar');
@@ -489,7 +461,6 @@ function closeCart() {
   overlay.classList.remove('active');
   drawer.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('no-scroll');
-
   const step1 = $('cart-step-1');
   if (step1 && step1.dataset.success === '1') {
     delete step1.dataset.success;
@@ -724,57 +695,64 @@ window.closeInvoice = closeInvoice;
 
 function renderInvoice(el, o) {
   const dateStr = o.created_at || o.date || new Date().toISOString();
-  const date = new Date(dateStr).toLocaleString('fr-FR');
+  const date = new Date(dateStr).toLocaleString('fr-FR', {
+    day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+  });
   const ref = o.order_ref || o.ref;
-  const steps = [
-    { k: 'pending',   l: 'Reçue',     i: '📥' },
-    { k: 'confirmed', l: 'Confirmée', i: '✅' },
-    { k: 'delivered', l: 'Livrée',    i: '📦' }
-  ];
+
+  const statusMap = {
+    pending:   { label: 'En attente', cls: 'pending' },
+    confirmed: { label: 'Confirmée',  cls: 'confirmed' },
+    delivered: { label: 'Livrée',     cls: 'delivered' },
+    cancelled: { label: 'Annulée',    cls: 'cancelled' }
+  };
+  const st = statusMap[o.status] || { label: o.status, cls: 'pending' };
   const idx = { pending: 0, confirmed: 1, delivered: 2, cancelled: -1 }[o.status] ?? 0;
   const cancelled = o.status === 'cancelled';
-  const timeline = steps.map((st, i) => {
-    let cls = '';
-    if (!cancelled) {
-      if (i < idx) cls = 'done';
-      else if (i === idx) cls = 'done current';
-    }
-    return `<div class="inv-step ${cls}"><div class="inv-dot">${cls ? '✓' : st.i}</div><div class="inv-label">${st.l}</div></div>`;
-  }).join('');
-  const pct = cancelled ? 0 : (idx / (steps.length - 1)) * 100;
 
   const itemsHtml = (o.items || []).map(i => `
-    <div class="inv-row">
-      <span>${i.name}${i.variant ? ' — ' + i.variant : ''} ×${i.qty}</span>
-      <span>${Number(i.price * i.qty).toLocaleString('fr-FR')} F</span>
+    <div class="inv-item-line">
+      <span class="inv-item-name">${i.name}${i.variant ? `<span class="inv-variant">${i.variant}</span>` : ''}</span>
+      <span class="inv-item-qty">×${i.qty}</span>
+      <span class="inv-item-price">${Number(i.price * i.qty).toLocaleString('fr-FR')} F</span>
     </div>`).join('');
 
   el.innerHTML = `
-    <div class="invoice">
-      <div class="inv-head">
-        <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#888">Oraimo SN — Facture</div>
-        <div class="inv-ref-badge">${ref}</div>
-        <button class="inv-copy" id="inv-copy-btn">📋 Copier la référence</button>
+    <div class="inv-compact">
+      <div class="inv-header-compact">
+        <div class="inv-ref-large">${ref}</div>
+        <span class="inv-status-pill inv-status-${st.cls}">${st.label}</span>
+        <button class="inv-copy-mini" id="inv-copy-btn">📋</button>
       </div>
-      <div class="inv-timeline">
-        <div class="inv-progress" style="width:calc(${pct}% - 24px)"></div>
-        ${timeline}
+
+      <div class="inv-mini-timeline">
+        <span class="inv-mini-step ${!cancelled && idx >= 0 ? 'done' : ''}">📥<br>Reçue</span>
+        <span class="inv-mini-arrow">▶</span>
+        <span class="inv-mini-step ${!cancelled && idx >= 1 ? 'done' : ''}">✅<br>Confirmée</span>
+        <span class="inv-mini-arrow">▶</span>
+        <span class="inv-mini-step ${!cancelled && idx >= 2 ? 'done' : ''}">📦<br>Livrée</span>
       </div>
-      <div class="inv-block">
-        <div class="inv-row"><span>Client</span><strong>${o.client_name || '—'}</strong></div>
-        <div class="inv-row"><span>Téléphone</span><strong>${o.client_phone || '—'}</strong></div>
-        <div class="inv-row"><span>Date</span><strong>${date}</strong></div>
-        <div class="inv-row"><span>Zone</span><strong>${o.delivery_zone || '—'}</strong></div>
-        <div class="inv-row"><span>Adresse</span><strong>${o.delivery_address || '—'}</strong></div>
-        <div class="inv-row"><span>Paiement</span><strong>${o.payment_method || '—'}</strong></div>
+
+      <div class="inv-info-grid">
+        <div><span class="inv-lbl">Client</span><span class="inv-val">${o.client_name || '—'}</span></div>
+        <div><span class="inv-lbl">Téléphone</span><span class="inv-val">${o.client_phone || '—'}</span></div>
+        <div><span class="inv-lbl">Paiement</span><span class="inv-val">${o.payment_method || '—'}</span></div>
+        <div><span class="inv-lbl">Date</span><span class="inv-val">${date}</span></div>
       </div>
-      <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#888;margin-bottom:8px">Articles</div>
-      ${itemsHtml || '<p style="color:#888;font-size:13px">—</p>'}
-      <div class="inv-row"><span>Sous-total</span><span>${Number(o.subtotal || 0).toLocaleString('fr-FR')} F</span></div>
-      <div class="inv-row"><span>Livraison</span><span>${Number(o.delivery_fee || 0).toLocaleString('fr-FR')} F</span></div>
-      <div class="inv-row total"><span>Total</span><span>${Number(o.total || 0).toLocaleString('fr-FR')} FCFA</span></div>
-      <p style="font-size:11px;color:#888;text-align:center;margin-top:20px;line-height:1.6">
-        Présentez cette référence au livreur.<br>Support : WhatsApp ${WHATSAPP_NUMBER}
+
+      ${o.delivery_address ? `<div class="inv-address">📍 ${o.delivery_address} — <strong>${DELIVERY_LABELS[o.delivery_zone] || o.delivery_zone}</strong></div>` : (o.delivery_zone ? `<div class="inv-address">📍 ${DELIVERY_LABELS[o.delivery_zone] || o.delivery_zone}</div>` : '')}
+
+      <div class="inv-items-compact">
+        ${itemsHtml || '<p style="color:#888;font-size:12px;margin:0">—</p>'}
+      </div>
+
+      <div class="inv-total-compact">
+        <span>Total à payer</span>
+        <strong>${Number(o.total).toLocaleString('fr-FR')} FCFA</strong>
+      </div>
+
+      <p class="inv-footnote">
+        Présentez cette référence au livreur · Support ${WHATSAPP_NUMBER}
       </p>
     </div>`;
 
@@ -851,31 +829,27 @@ function closeInfo() {
   document.body.classList.remove('no-scroll');
 }
 
+// Le lien admin est maintenant un <a href="admin.html"> natif — plus besoin de JS.
+// On garde uniquement le raccourci clavier.
 function initAdminAccess() {
-  const trigger = $('admin-trigger');
-  if (trigger) trigger.addEventListener('click', e => { e.preventDefault(); window.location.href = '/admin.html'; });
   document.addEventListener('keydown', e => {
     const isMac = navigator.platform.toUpperCase().includes('MAC');
     const modifier = isMac ? e.metaKey : e.ctrlKey;
     if (modifier && e.shiftKey && e.key.toLowerCase() === 'a') {
       e.preventDefault();
-      window.location.href = '/admin.html';
+      window.location.href = 'admin.html';
     }
   });
 }
 
 // =============================================
-//  RECHERCHE — FIX COMPLET + FORCE VISIBILITÉ
+//  RECHERCHE — FIX COMPLET
 // =============================================
 function initSearch() {
   const input = $('search-input');
   const sugg = $('search-suggestions');
-  if (!input || !sugg) {
-    console.warn('[search] éléments introuvables');
-    return;
-  }
+  if (!input || !sugg) return;
 
-  // Force styles inline (bypass tout CSS conflictuel)
   input.style.cssText += `
     ;color:#0A0A0A !important;
     -webkit-text-fill-color:#0A0A0A !important;
@@ -890,11 +864,7 @@ function initSearch() {
 
   function renderSuggestions() {
     const q = searchQuery.toLowerCase();
-    if (!q) {
-      sugg.classList.remove('active');
-      sugg.innerHTML = '';
-      return;
-    }
+    if (!q) { sugg.classList.remove('active'); sugg.innerHTML = ''; return; }
     const matches = ORAIMO_PRODUCTS.filter(p =>
       (p.name || '').toLowerCase().includes(q) ||
       (p.categoryLabel || '').toLowerCase().includes(q) ||
@@ -958,28 +928,20 @@ function initSearch() {
   });
 
   document.addEventListener('click', e => {
-    if (!e.target.closest('.search-wrapper')) {
-      sugg.classList.remove('active');
-    }
+    if (!e.target.closest('.search-wrapper')) sugg.classList.remove('active');
   });
 }
 
 function initSort() {
   const sel = $('sort-select');
   if (!sel) return;
-  sel.addEventListener('change', () => {
-    currentSort = sel.value;
-    renderProducts();
-  });
+  sel.addEventListener('change', () => { currentSort = sel.value; renderProducts(); });
 }
 
 function initPriceFilter() {
   const sel = $('price-filter');
   if (!sel) return;
-  sel.addEventListener('change', () => {
-    currentPriceFilter = sel.value;
-    renderProducts();
-  });
+  sel.addEventListener('change', () => { currentPriceFilter = sel.value; renderProducts(); });
 }
 
 function initButtons() {
