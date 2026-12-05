@@ -4,16 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#F5F4F0">
-    <title>Oraimo Sénégal — Boutique Oraimo au Sénégal</title>
-    <meta name="description" content="Achetez les produits Oraimo authentiques au Sénégal. Écouteurs, Powerbanks, Montres. Garantie 12 mois. Commande par WhatsApp.">
-    <link rel="canonical" href="https://oraimo.sn/">
-    <link rel="icon" type="image/png" href="logo oraimo.png">
+    <title>DIANGO TECH — Boutique high-tech au Sénégal</title>
+    <meta name="description" content="Achetez vos produits high-tech au Sénégal. Écouteurs, Powerbanks, Montres. Garantie 12 mois. Commande par WhatsApp.">
+    <link rel="canonical" href="https://djangotech.sn/">
+    <link rel="icon" type="image/png" href="logo djangotech.png" onerror="this.href='logo oraimo.png'">
     <link rel="preload" as="image" href="hero-1.jpg">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Oraimo Sénégal — Boutique Oraimo">
-    <meta property="og:description" content="Écouteurs, Powerbanks, Montres Oraimo authentiques. Garantie 12 mois. Livraison Dakar & régions.">
+    <meta property="og:title" content="DIANGO TECH — Boutique high-tech">
+    <meta property="og:description" content="Écouteurs, Powerbanks, Montres authentiques. Garantie 12 mois. Livraison Dakar & régions.">
     <meta property="og:image" content="hero-1.jpg">
-    <meta property="og:url" content="https://oraimo.sn/">
+    <meta property="og:url" content="https://djangotech.sn/">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,12 +21,12 @@
     <link rel="stylesheet" href="style.css?v=20241206">
 
     <script>
-      console.log('%c[oraimo] index v2024-12-06 chargé', 'color:#10B981;font-weight:700;font-size:14px');
+      console.log('%c[DIANGO TECH] index chargé', 'color:#10B981;font-weight:700;font-size:14px');
     </script>
 
     <style>
       /* ============================================================
-         1) NAV BAR (HEADER) — HIDE ON SCROLL
+         NAV BAR — HIDE ON SCROLL
          ============================================================ */
       .header {
         position: -webkit-sticky !important;
@@ -39,50 +39,37 @@
       .header.header-hidden {
         transform: translateY(-100%) !important;
       }
-
       @media (min-width: 1025px) {
-        .header.header-hidden {
-          transform: translateY(0) !important;
-        }
+        .header.header-hidden { transform: translateY(0) !important; }
       }
 
       /* ============================================================
-         2) SEARCH MODAL — scroll bloqué
+         SEARCH MODAL
          ============================================================ */
       .header .search-wrapper,
-      .header-inner > .search-wrapper {
-        display: none !important;
-      }
+      .header-inner > .search-wrapper { display: none !important; }
 
       .search-backdrop {
-        position: fixed !important;
-        inset: 0 !important;
+        position: fixed !important; inset: 0 !important;
         z-index: 9997 !important;
         background: rgba(10, 10, 10, 0.32) !important;
         -webkit-backdrop-filter: blur(4px) !important;
         backdrop-filter: blur(4px) !important;
-        opacity: 0 !important;
-        pointer-events: none !important;
+        opacity: 0 !important; pointer-events: none !important;
         transition: opacity .3s ease !important;
         touch-action: none !important;
         overscroll-behavior: none !important;
       }
-      .search-backdrop.open {
-        opacity: 1 !important;
-        pointer-events: auto !important;
-      }
+      .search-backdrop.open { opacity: 1 !important; pointer-events: auto !important; }
 
       .search-wrapper {
         display: none !important;
         position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
-        right: 0 !important;
+        top: 0 !important; left: 0 !important; right: 0 !important;
         z-index: 9998 !important;
         flex-direction: column !important;
         gap: 10px !important;
-        width: 100% !important;
-        max-width: 100% !important;
+        width: 100% !important; max-width: 100% !important;
         max-height: 100dvh !important;
         margin: 0 !important;
         padding: 14px 16px 16px !important;
@@ -112,11 +99,8 @@
       }
 
       .search-bar {
-        display: flex !important;
-        align-items: center !important;
-        gap: 12px !important;
-        width: 100% !important;
-        min-height: 50px !important;
+        display: flex !important; align-items: center !important; gap: 12px !important;
+        width: 100% !important; min-height: 50px !important;
         padding: 0 6px 0 18px !important;
         background: rgba(245, 244, 240, 0.9) !important;
         border: 1.5px solid transparent !important;
@@ -132,37 +116,26 @@
         box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12) !important;
       }
       .search-bar .sb-icon {
-        width: 20px !important;
-        height: 20px !important;
-        flex-shrink: 0 !important;
-        color: #888 !important;
-        pointer-events: none !important;
-        display: block !important;
+        width: 20px !important; height: 20px !important;
+        flex-shrink: 0 !important; color: #888 !important;
+        pointer-events: none !important; display: block !important;
       }
 
       #search-input {
-        flex: 1 1 auto !important;
-        min-width: 0 !important;
+        flex: 1 1 auto !important; min-width: 0 !important;
         height: 48px !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        border: 0 !important;
-        background: transparent !important;
-        outline: none !important;
-        box-shadow: none !important;
+        padding: 0 !important; margin: 0 !important;
+        border: 0 !important; background: transparent !important;
+        outline: none !important; box-shadow: none !important;
         border-radius: 0 !important;
-        font-family: inherit !important;
-        font-size: 16px !important;
-        font-weight: 500 !important;
-        line-height: 1.4 !important;
+        font-family: inherit !important; font-size: 16px !important;
+        font-weight: 500 !important; line-height: 1.4 !important;
         color: #0A0A0A !important;
         -webkit-text-fill-color: #0A0A0A !important;
         caret-color: #10B981 !important;
-        opacity: 1 !important;
-        visibility: visible !important;
+        opacity: 1 !important; visibility: visible !important;
         transform: none !important;
-        -webkit-appearance: none !important;
-        appearance: none !important;
+        -webkit-appearance: none !important; appearance: none !important;
         touch-action: auto !important;
       }
       #search-input::placeholder {
@@ -174,34 +147,24 @@
       #search-input::-webkit-search-decoration,
       #search-input::-webkit-search-results-button,
       #search-input::-webkit-search-results-decoration {
-        -webkit-appearance: none;
-        appearance: none;
+        -webkit-appearance: none; appearance: none;
       }
 
       .search-close {
-        width: 36px !important;
-        height: 36px !important;
-        min-width: 36px !important;
+        width: 36px !important; height: 36px !important; min-width: 36px !important;
         border-radius: 50% !important;
-        display: grid !important;
-        place-items: center !important;
+        display: grid !important; place-items: center !important;
         background: rgba(10, 10, 10, 0.06) !important;
-        color: #555 !important;
-        font-size: 14px !important;
-        font-weight: 700 !important;
-        flex-shrink: 0 !important;
-        cursor: pointer !important;
-        border: 0 !important;
-        padding: 0 !important;
+        color: #555 !important; font-size: 14px !important; font-weight: 700 !important;
+        flex-shrink: 0 !important; cursor: pointer !important;
+        border: 0 !important; padding: 0 !important;
         transition: background .15s !important;
         touch-action: auto;
       }
       .search-close:hover {
-        background: rgba(10, 10, 10, 0.12) !important;
-        color: #0A0A0A !important;
+        background: rgba(10, 10, 10, 0.12) !important; color: #0A0A0A !important;
       }
 
-      /* Seules les suggestions scrollent (si nécessaire) */
       .search-wrapper .search-suggestions {
         position: static !important;
         display: none !important;
@@ -218,66 +181,47 @@
         margin: 0 !important;
         box-sizing: border-box !important;
       }
-      .search-wrapper .search-suggestions.active {
-        display: block !important;
-      }
+      .search-wrapper .search-suggestions.active { display: block !important; }
 
       .suggestion-item {
-        display: flex !important;
-        gap: 12px !important;
-        padding: 12px 16px !important;
-        cursor: pointer !important;
-        align-items: center !important;
+        display: flex !important; gap: 12px !important; padding: 12px 16px !important;
+        cursor: pointer !important; align-items: center !important;
         border-bottom: 1px solid rgba(10, 10, 10, 0.06) !important;
         transition: background .15s !important;
       }
       .suggestion-item:last-child { border-bottom: none !important; }
-      .suggestion-item:hover,
-      .suggestion-item:active { background: rgba(10, 10, 10, 0.04) !important; }
+      .suggestion-item:hover, .suggestion-item:active { background: rgba(10, 10, 10, 0.04) !important; }
       .suggestion-item img {
-        width: 44px !important;
-        height: 44px !important;
-        object-fit: cover !important;
-        border-radius: 10px !important;
-        background: #f0f0f0 !important;
-        flex-shrink: 0 !important;
+        width: 44px !important; height: 44px !important;
+        object-fit: cover !important; border-radius: 10px !important;
+        background: #f0f0f0 !important; flex-shrink: 0 !important;
       }
       .suggestion-item .sn {
-        font-size: 14px !important;
-        font-weight: 600 !important;
-        color: #0A0A0A !important;
-        line-height: 1.3 !important;
+        font-size: 14px !important; font-weight: 600 !important;
+        color: #0A0A0A !important; line-height: 1.3 !important;
       }
       .suggestion-item .sp {
-        font-size: 12px !important;
-        color: #10B981 !important;
-        font-weight: 700 !important;
-        margin-top: 2px !important;
+        font-size: 12px !important; color: #10B981 !important;
+        font-weight: 700 !important; margin-top: 2px !important;
       }
       .suggestion-empty {
-        padding: 20px !important;
-        text-align: center !important;
-        color: #888 !important;
-        font-size: 13px !important;
+        padding: 20px !important; text-align: center !important;
+        color: #888 !important; font-size: 13px !important;
       }
 
       /* ============================================================
-         3) SCROLL FLUIDE + FACTURE + FOOTER
+         SCROLL + FACTURE + FOOTER
          ============================================================ */
       html {
         scroll-behavior: smooth;
-        -webkit-text-size-adjust: 100%;
-        text-size-adjust: 100%;
+        -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
         overflow-x: clip;
       }
       body {
         -webkit-overflow-scrolling: touch;
-        margin-bottom: 0 !important;
-        padding-bottom: 0 !important;
+        margin-bottom: 0 !important; padding-bottom: 0 !important;
       }
-      .cart-items,
-      .orders-list,
-      .search-suggestions { -webkit-overflow-scrolling: touch; }
+      .cart-items, .orders-list, .search-suggestions { -webkit-overflow-scrolling: touch; }
 
       .inv-timeline { display: flex; justify-content: space-between; position: relative; margin: 16px 0 24px; padding: 0 8px; }
       .inv-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 13px; border-bottom: 1px solid #f5f5f5; }
@@ -294,14 +238,11 @@
       }
 
       #invoice-modal {
-        display: flex !important;
-        flex-direction: column !important;
-        max-height: 92dvh !important;
-        overflow: hidden !important;
+        display: flex !important; flex-direction: column !important;
+        max-height: 92dvh !important; overflow: hidden !important;
       }
       #invoice-content {
-        flex: 1 1 auto !important;
-        min-height: 0 !important;
+        flex: 1 1 auto !important; min-height: 0 !important;
         overflow-y: auto !important;
         -webkit-overflow-scrolling: touch;
         overscroll-behavior: contain;
@@ -321,6 +262,7 @@
       .inv-status-pill {
         padding: 4px 10px; border-radius: 999px;
         font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
+        transition: background .3s, color .3s;
       }
       .inv-status-pending   { background: #FEF3C7; color: #92400E; }
       .inv-status-confirmed { background: #D1FAE5; color: #065F46; }
@@ -337,6 +279,7 @@
       .inv-mini-step {
         flex: 1; text-align: center; font-size: 10px; font-weight: 600;
         color: #999; padding: 5px 4px; border-radius: 6px; line-height: 1.3;
+        transition: background .3s, color .3s;
       }
       .inv-mini-step.done { color: #065F46; background: #D1FAE5; font-weight: 700; }
       .inv-mini-arrow { color: #ccc; font-size: 9px; flex-shrink: 0; }
@@ -378,6 +321,16 @@
         text-align: center; font-size: 11px; color: #888;
         line-height: 1.5; padding: 0 8px; margin: 0;
       }
+      .inv-live-badge {
+        display: inline-flex; align-items: center; gap: 5px;
+        font-size: 10px; font-weight: 700; color: #10B981;
+        background: rgba(16,185,129,.1); padding: 3px 8px;
+        border-radius: 999px; margin-left: auto;
+      }
+      .inv-live-badge::before {
+        content: ''; width: 6px; height: 6px;
+        background: #10B981; border-radius: 50%;
+      }
 
       @media (max-width: 400px) {
         .inv-info-grid { grid-template-columns: 1fr; }
@@ -391,20 +344,14 @@
       }
       #toast:not(.active) {
         position: fixed !important;
-        height: 0 !important;
-        min-height: 0 !important;
-        padding: 0 !important;
-        overflow: hidden !important;
+        height: 0 !important; min-height: 0 !important;
+        padding: 0 !important; overflow: hidden !important;
         pointer-events: none !important;
       }
 
       a.admin-trigger {
-        display: inline-block;
-        text-decoration: none;
-        color: inherit;
-        cursor: pointer;
-        padding: 0 4px;
-        font-weight: 700;
+        display: inline-block; text-decoration: none; color: inherit;
+        cursor: pointer; padding: 0 4px; font-weight: 700;
         transition: opacity .2s;
       }
       a.admin-trigger:hover { opacity: .5; }
@@ -421,9 +368,9 @@
     <header class="header" id="header">
         <div class="header-inner">
             <div class="header-row">
-                <a href="#" class="brand" aria-label="Accueil Oraimo SN">
-                    <img src="logo oraimo.png" alt="Oraimo" class="brand-logo" width="96" height="32" onerror="this.style.display='none';var t=this.nextElementSibling;if(t)t.style.display='inline'">
-                    <span class="brand-text" style="display:none">Oraimo<span class="brand-dot">.</span>SN</span>
+                <a href="#" class="brand" aria-label="Accueil DIANGO TECH">
+                    <img src="logo djangotech.png" alt="DIANGO TECH" class="brand-logo" width="96" height="32" onerror="this.style.display='none';var t=this.nextElementSibling;if(t)t.style.display='inline'">
+                    <span class="brand-text" style="display:none">Django<span class="brand-dot">.</span>Tech</span>
                 </a>
                 <div class="header-actions">
                     <button id="btn-search" class="icon-btn glass-btn" aria-label="Rechercher" type="button">
@@ -459,7 +406,7 @@
                 <div class="hero-copy">
                     <div class="hero-eyebrow"><span class="pulse-dot"></span> Nouveauté 2026</div>
                     <h1 class="hero-title">Le son<br><span class="title-grad">qui vous suit.</span></h1>
-                    <p class="hero-sub">Découvrez la gamme Oraimo. Écouteurs, Powerbanks et Montres connectées.</p>
+                    <p class="hero-sub">Découvrez notre gamme high-tech. Écouteurs, Powerbanks et Montres connectées.</p>
                     <div class="hero-actions">
                         <button class="btn-primary" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">
                             <span>Explorer</span>
@@ -470,7 +417,7 @@
                 <div class="hero-visual">
                     <div class="hero-carousel" id="hero-carousel">
                         <div class="carousel-track">
-                            <img src="hero-1.jpg" alt="Oraimo N°1" class="carousel-slide active" width="400" height="500">
+                            <img src="hero-1.jpg" alt="Nouveauté" class="carousel-slide active" width="400" height="500">
                             <img src="hero-2.jpg" alt="Son Style Arme" class="carousel-slide" width="400" height="500" loading="lazy">
                             <img src="hero-3.jpg" alt="Intelligent Élégant Connecté" class="carousel-slide" width="400" height="500" loading="lazy">
                         </div>
@@ -532,7 +479,7 @@
         <section class="ad-break b1">
             <div class="ad-break-content">
                 <h2>La qualité, certifiée.</h2>
-                <p>Rejoignez des millions d'utilisateurs qui font confiance à Oraimo.</p>
+                <p>Rejoignez des millions d'utilisateurs qui nous font confiance.</p>
             </div>
         </section>
 
@@ -550,7 +497,7 @@
 
         <section class="ad-break b2">
             <div class="ad-break-content">
-                <h2>L'univers Oraimo.</h2>
+                <h2>L'univers DIANGO TECH.</h2>
                 <p>Le style, la performance et l'innovation, réunis.</p>
             </div>
         </section>
@@ -691,10 +638,10 @@
     <footer class="footer">
         <div class="footer-inner">
             <div class="footer-brand">
-                <img src="logo oraimo.png" alt="Oraimo" class="brand-logo" width="96" height="32" onerror="this.style.display='none'">
-                <span class="brand-text">Oraimo<span class="brand-dot">.</span>SN</span>
+                <img src="logo djangotech.png" alt="DIANGO TECH" class="brand-logo" width="96" height="32" onerror="this.style.display='none'">
+                <span class="brand-text">Django<span class="brand-dot">.</span>Tech</span>
             </div>
-            <p class="footer-desc">Boutique Oraimo au Sénégal. Produits authentiques, garantie 12 mois, livraison Dakar &amp; régions.</p>
+            <p class="footer-desc">Boutique high-tech au Sénégal. Produits authentiques, garantie 12 mois, livraison Dakar &amp; régions.</p>
             <div class="footer-links">
                 <a href="#shop">Boutique</a>
                 <a href="#" onclick="openInfo('livraison');return false;">Livraison &amp; Retours</a>
@@ -708,7 +655,7 @@
                 <a href="#" id="social-tiktok" target="_blank" rel="noopener">TikTok</a>
             </div>
             <div class="footer-bottom">
-                <span>© 2026 Oraimo SN. Tous droits réservés<a href="admin.html" class="admin-trigger" id="admin-trigger" title="Espace administrateur" aria-label="Espace administrateur">·</a></span>
+                <span>© 2026 DIANGO TECH. Tous droits réservés<a href="admin.html" class="admin-trigger" id="admin-trigger" title="Espace administrateur" aria-label="Espace administrateur">·</a></span>
                 <span>Dakar, Sénégal · Lun–Sam, 9h–19h</span>
             </div>
         </div>
@@ -722,8 +669,6 @@
 
     <script>
       (function () {
-        console.log('[oraimo] script interaction v2024-12-06 chargé');
-
         /* ---------- SEARCH MODAL ---------- */
         const btn      = document.getElementById('btn-search');
         const wrapper  = document.getElementById('search-wrapper');
@@ -739,9 +684,7 @@
           document.documentElement.classList.add('search-open');
           document.body.classList.add('search-open');
           setTimeout(() => input?.focus(), 200);
-          console.log('[search] ouvert');
         }
-
         function closeSearch() {
           if (!wrapper) return;
           wrapper.classList.remove('open');
@@ -750,25 +693,19 @@
           document.body.classList.remove('search-open');
           if (input) input.value = '';
           sugg?.classList.remove('active');
-          console.log('[search] fermé');
         }
-
         btn?.addEventListener('click', openSearch);
         closeBtn?.addEventListener('click', closeSearch);
         backdrop?.addEventListener('click', closeSearch);
-
         document.addEventListener('keydown', e => {
           if (e.key === 'Escape' && wrapper?.classList.contains('open')) closeSearch();
         });
-
         sugg?.addEventListener('click', e => {
           if (e.target.closest('.suggestion-item')) setTimeout(closeSearch, 60);
         });
-
         input?.addEventListener('keydown', e => {
           if (e.key === 'Enter') setTimeout(closeSearch, 60);
         });
-
         document.addEventListener('keydown', e => {
           const isMac = navigator.platform.toUpperCase().includes('MAC');
           const modifier = isMac ? e.metaKey : e.ctrlKey;
@@ -780,79 +717,43 @@
 
         /* ---------- NAV BAR HIDE-ON-SCROLL ---------- */
         const header = document.getElementById('header');
-        if (!header) { console.warn('[nav] #header introuvable'); return; }
+        if (!header) return;
 
         function getScrollTop() {
-          return window.scrollY ||
-                 window.pageYOffset ||
+          return window.scrollY || window.pageYOffset ||
                  document.scrollingElement?.scrollTop ||
                  document.documentElement.scrollTop ||
-                 document.body.scrollTop ||
-                 0;
+                 document.body.scrollTop || 0;
         }
 
         let lastY = getScrollTop();
         let ticking = false;
-
-        const HIDE_AFTER = 50;
-        const DELTA_MIN  = 4;
-        const TOP_RESET  = 8;
-        const mqMobile   = window.matchMedia('(max-width: 1024px)');
+        const HIDE_AFTER = 50, DELTA_MIN = 4, TOP_RESET = 8;
+        const mqMobile = window.matchMedia('(max-width: 1024px)');
 
         function updateHeader() {
           ticking = false;
           const y = getScrollTop();
-
-          if (!mqMobile.matches) {
-            header.classList.remove('header-hidden');
-            lastY = y;
-            return;
-          }
-
-          if (wrapper?.classList.contains('open')) {
-            header.classList.remove('header-hidden');
-            lastY = y;
-            return;
-          }
-
-          if (y < TOP_RESET) {
-            header.classList.remove('header-hidden');
-            lastY = y;
-            return;
-          }
-
+          if (!mqMobile.matches) { header.classList.remove('header-hidden'); lastY = y; return; }
+          if (wrapper?.classList.contains('open')) { header.classList.remove('header-hidden'); lastY = y; return; }
+          if (y < TOP_RESET) { header.classList.remove('header-hidden'); lastY = y; return; }
           const delta = y - lastY;
           if (Math.abs(delta) < DELTA_MIN) return;
-
-          if (delta > 0 && y > HIDE_AFTER) {
-            header.classList.add('header-hidden');
-          } else if (delta < 0) {
-            header.classList.remove('header-hidden');
-          }
-
+          if (delta > 0 && y > HIDE_AFTER) header.classList.add('header-hidden');
+          else if (delta < 0) header.classList.remove('header-hidden');
           lastY = y;
         }
 
         window.addEventListener('scroll', () => {
-          if (!ticking) {
-            requestAnimationFrame(updateHeader);
-            ticking = true;
-          }
+          if (!ticking) { requestAnimationFrame(updateHeader); ticking = true; }
         }, { passive: true });
-
         document.addEventListener('scroll', () => {
-          if (!ticking) {
-            requestAnimationFrame(updateHeader);
-            ticking = true;
-          }
+          if (!ticking) { requestAnimationFrame(updateHeader); ticking = true; }
         }, { passive: true });
-
         mqMobile.addEventListener('change', () => {
           if (!mqMobile.matches) header.classList.remove('header-hidden');
           lastY = getScrollTop();
         });
-
-        console.log('[nav] hide-on-scroll actif — threshold:', HIDE_AFTER, 'px');
       })();
     </script>
 </body>

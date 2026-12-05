@@ -1,5 +1,5 @@
 // =============================================
-//  ORAIMO SN — Logique (v12 — Facture compacte + Admin link fix)
+//  DIANGO TECH — Logique (v13 — Rebrand + Polling facture)
 // =============================================
 
 const WHATSAPP_NUMBER = "221776853433";
@@ -12,26 +12,26 @@ const DELIVERY_LABELS = { dakar: "Dakar", regions: "Autres régions", retrait: "
 const SOCIAL_LINKS = { facebook: "#", instagram: "#", tiktok: "#" };
 
 const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><rect width='200' height='200' fill='#0A0A0A'/><text x='100' y='105' fill='#34D399' font-family='sans-serif' font-size='16' text-anchor='middle'>Oraimo</text></svg>`
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><rect width='200' height='200' fill='#0A0A0A'/><text x='100' y='105' fill='#34D399' font-family='sans-serif' font-size='16' text-anchor='middle'>DT</text></svg>`
 );
 window.FALLBACK_IMG = FALLBACK_IMG;
 
 const AD_CARDS = [
-  { src: "autres affiche pub (1).jpg", title: "SpaceBuds Pro.",       sub: "L'expérience audio ultime.",       alt: "Oraimo SpaceBuds" },
-  { src: "autres affiche pub (2).jpg", title: "Design primé.",        sub: "Un boîtier interactif unique.",    alt: "Oraimo SpaceBuds Pack" },
-  { src: "autres affiche pub (4).jpg", title: "Technologie ANC.",     sub: "Isolez-vous du bruit.",            alt: "Oraimo SpaceBuds Tech" },
-  { src: "pub deco  (5).jpg",          title: "Son. Style. Âme.",     sub: "L'expérience Oraimo.",             alt: "Oraimo Style" },
-  { src: "pub deco  (6).jpg",          title: "La gamme complète.",   sub: "Écouteurs et enceintes.",          alt: "Oraimo Gamme" },
-  { src: "pub deco  (7).jpg",          title: "True Wireless.",       sub: "La liberté sans fil.",             alt: "Oraimo TWS" },
-  { src: "pub oraimo (1).jpg",         title: "Puissance maximale.",  sub: "L'enceinte SpaceBox.",             alt: "Oraimo SpaceBox" },
-  { src: "pub oraimo (2).jpg",         title: "À votre poignet.",     sub: "Suivez votre santé.",              alt: "Oraimo Watch Sport" },
-  { src: "pub oraimo (3).jpg",         title: "Confort absolu.",      sub: "Écouteurs tour de cou.",           alt: "Oraimo Neckband" },
-  { src: "pub oraimo (4).jpg",         title: "Intelligent. Élégant.",sub: "La nouvelle génération.",          alt: "Oraimo Watch Connect" },
-  { src: "pub oraimo (5).jpg",         title: "Design remarquable.",  sub: "Montre connectée.",                alt: "Oraimo Watch Design" },
-  { src: "pub affiche (2).jpg",        title: "N°1 en Afrique.",      sub: "La marque de confiance.",          alt: "Oraimo N1" },
-  { src: "pub deco  (1).jpg",          title: "AirPods Style.",       sub: "Une qualité audio pure.",          alt: "Oraimo Airpods" },
-  { src: "pub deco  (2).jpg",          title: "Casque Premium.",      sub: "Un son immersif.",                 alt: "Oraimo Casque" },
-  { src: "pub deco  (3).jpg",          title: "82h d'autonomie.",     sub: "Le casque BoomPop Pro.",           alt: "Oraimo BoomPop" }
+  { src: "autres affiche pub (1).jpg", title: "SpaceBuds Pro.",       sub: "L'expérience audio ultime.",       alt: "SpaceBuds" },
+  { src: "autres affiche pub (2).jpg", title: "Design primé.",        sub: "Un boîtier interactif unique.",    alt: "SpaceBuds Pack" },
+  { src: "autres affiche pub (4).jpg", title: "Technologie ANC.",     sub: "Isolez-vous du bruit.",            alt: "SpaceBuds Tech" },
+  { src: "pub deco  (5).jpg",          title: "Son. Style. Âme.",     sub: "L'expérience ultime.",             alt: "Style" },
+  { src: "pub deco  (6).jpg",          title: "La gamme complète.",   sub: "Écouteurs et enceintes.",          alt: "Gamme" },
+  { src: "pub deco  (7).jpg",          title: "True Wireless.",       sub: "La liberté sans fil.",             alt: "TWS" },
+  { src: "pub oraimo (1).jpg",         title: "Puissance maximale.",  sub: "L'enceinte SpaceBox.",             alt: "SpaceBox" },
+  { src: "pub oraimo (2).jpg",         title: "À votre poignet.",     sub: "Suivez votre santé.",              alt: "Watch Sport" },
+  { src: "pub oraimo (3).jpg",         title: "Confort absolu.",      sub: "Écouteurs tour de cou.",           alt: "Neckband" },
+  { src: "pub oraimo (4).jpg",         title: "Intelligent. Élégant.",sub: "La nouvelle génération.",          alt: "Watch Connect" },
+  { src: "pub oraimo (5).jpg",         title: "Design remarquable.",  sub: "Montre connectée.",                alt: "Watch Design" },
+  { src: "pub affiche (2).jpg",        title: "N°1 en Afrique.",      sub: "La marque de confiance.",          alt: "N1" },
+  { src: "pub deco  (1).jpg",          title: "AirPods Style.",       sub: "Une qualité audio pure.",          alt: "Airpods" },
+  { src: "pub deco  (2).jpg",          title: "Casque Premium.",      sub: "Un son immersif.",                 alt: "Casque" },
+  { src: "pub deco  (3).jpg",          title: "82h d'autonomie.",     sub: "Le casque BoomPop Pro.",           alt: "BoomPop" }
 ];
 
 const INFO_PAGES = {
@@ -49,7 +49,7 @@ const INFO_PAGES = {
   garantie: {
     title: "Garantie",
     html: `<h3>Garantie 12 mois</h3>
-      <p>Tous les produits Oraimo bénéficient d'une garantie de <strong>12 mois</strong> contre les défauts de fabrication.</p>
+      <p>Tous les produits vendus par DIANGO TECH bénéficient d'une garantie de <strong>12 mois</strong> contre les défauts de fabrication.</p>
       <h3>Couvert</h3><ul><li>Défauts de fabrication.</li></ul>
       <h3>Non couvert</h3><ul><li>Chute, eau (hors IPX), mauvaise utilisation.</li></ul>`
   },
@@ -61,8 +61,8 @@ const INFO_PAGES = {
   },
   cgv: {
     title: "CGV & Mentions légales",
-    html: `<h3>Éditeur</h3><p>Oraimo SN — boutique en ligne à Dakar. Contact : ${WHATSAPP_NUMBER}.</p>
-      <h3>Produits</h3><p>Accessoires Oraimo. Visuels non contractuels. Prix FCFA TTC.</p>
+    html: `<h3>Éditeur</h3><p>DIANGO TECH — boutique en ligne à Dakar. Contact : ${WHATSAPP_NUMBER}.</p>
+      <h3>Produits</h3><p>Accessoires high-tech. Visuels non contractuels. Prix FCFA TTC.</p>
       <h3>Commande</h3><p>Via notre site. Paiement : Cash, Wave ou Orange Money.</p>`
   }
 };
@@ -88,6 +88,7 @@ let currentProductId = null;
 let heroSlideIndex = 0;
 let heroTimer = null;
 let toastTimer = null;
+let invoicePollTimer = null;
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const formatPrice = n => Number(n || 0).toLocaleString('fr-FR') + ' FCFA';
@@ -226,9 +227,7 @@ function productCardHtml(p) {
         <h3 class="product-title">${p.name}</h3>
         <div class="product-tags">${(p.tags || []).map(t => `<span class="product-tag">${t}</span>`).join('')}</div>
         <div class="product-bottom">
-          <div class="price-group">
-            <span class="price">${formatPrice(p.price)}</span>
-          </div>
+          <div class="price-group"><span class="price">${formatPrice(p.price)}</span></div>
           <button class="btn-add" onclick="event.stopPropagation();quickAdd('${p.id}')" aria-label="Ajouter au panier">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
           </button>
@@ -663,6 +662,40 @@ async function fetchOrder(query) {
   } catch { return null; }
 }
 
+/* ============================================================
+   POLLING FACTURE — mises à jour temps réel (~10s)
+   ============================================================ */
+function startInvoicePoll(ref) {
+  stopInvoicePoll();
+  invoicePollTimer = setInterval(async () => {
+    if (document.visibilityState !== 'visible') return;
+    const modal = $('invoice-modal');
+    if (!modal || !modal.classList.contains('active')) { stopInvoicePoll(); return; }
+    try {
+      const fresh = await fetchOrder(ref);
+      if (!fresh) return;
+      const content = $('invoice-content');
+      if (!content) return;
+      const pill = content.querySelector('.inv-status-pill');
+      if (!pill) return;
+      // Détecte si le statut a changé
+      const expectedClass = 'inv-status-pill inv-status-' + ({
+        pending: 'pending', confirmed: 'confirmed', delivered: 'delivered', cancelled: 'cancelled'
+      }[fresh.status] || 'pending');
+      if (pill.className !== expectedClass) {
+        renderInvoice(content, fresh);
+        const labels = { pending: 'En attente', confirmed: 'Confirmée', delivered: 'Livrée', cancelled: 'Annulée' };
+        showToast('🔄 Statut mis à jour : ' + (labels[fresh.status] || fresh.status));
+      }
+    } catch (e) { /* silent */ }
+  }, 10000);
+}
+
+function stopInvoicePoll() {
+  if (invoicePollTimer) clearInterval(invoicePollTimer);
+  invoicePollTimer = null;
+}
+
 async function openInvoice(ref) {
   const modal = $('invoice-modal');
   const overlay = $('invoice-overlay');
@@ -680,6 +713,7 @@ async function openInvoice(ref) {
       return;
     }
     renderInvoice(content, order);
+    startInvoicePoll(ref);
   } catch (e) {
     content.innerHTML = `<p style="text-align:center;padding:40px;color:#DC2626">Erreur : ${e.message}</p>`;
   }
@@ -687,6 +721,7 @@ async function openInvoice(ref) {
 window.openInvoice = openInvoice;
 
 function closeInvoice() {
+  stopInvoicePoll();
   $('invoice-modal')?.classList.remove('active');
   $('invoice-overlay')?.classList.remove('active');
   document.body.classList.remove('no-scroll');
@@ -722,6 +757,7 @@ function renderInvoice(el, o) {
       <div class="inv-header-compact">
         <div class="inv-ref-large">${ref}</div>
         <span class="inv-status-pill inv-status-${st.cls}">${st.label}</span>
+        <span class="inv-live-badge">En direct</span>
         <button class="inv-copy-mini" id="inv-copy-btn">📋</button>
       </div>
 
