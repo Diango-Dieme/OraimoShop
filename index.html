@@ -18,40 +18,36 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20241206">
+
+    <script>
+      console.log('%c[oraimo] index v2024-12-06 chargé', 'color:#10B981;font-weight:700;font-size:14px');
+    </script>
 
     <style>
       /* ============================================================
          1) NAV BAR (HEADER) — HIDE ON SCROLL
-         Header forcé sticky ici en CSS + inline dans le HTML
-         pour garantir le comportement.
          ============================================================ */
       .header {
+        position: -webkit-sticky !important;
         position: sticky !important;
         top: 0 !important;
         z-index: 100 !important;
-        transition: transform .32s cubic-bezier(.4, 0, .2, 1),
-                    box-shadow .25s ease !important;
+        transition: transform .32s cubic-bezier(.4, 0, .2, 1) !important;
         will-change: transform;
       }
       .header.header-hidden {
         transform: translateY(-100%) !important;
-        box-shadow: none !important;
       }
 
-      /* Desktop > 1024px : jamais cachée */
       @media (min-width: 1025px) {
         .header.header-hidden {
           transform: translateY(0) !important;
-          box-shadow: var(--shadow-md, 0 4px 16px rgba(10,10,10,.06)) !important;
         }
       }
 
       /* ============================================================
-         2) SEARCH MODAL
-         display: none → display: flex + animation @keyframes.
-         Le modal LUI-MÊME ne scrolle pas (overflow:hidden).
-         Seules les suggestions scrollent (overflow-y:auto).
+         2) SEARCH MODAL — scroll bloqué
          ============================================================ */
       .header .search-wrapper,
       .header-inner > .search-wrapper {
@@ -68,6 +64,8 @@
         opacity: 0 !important;
         pointer-events: none !important;
         transition: opacity .3s ease !important;
+        touch-action: none !important;
+        overscroll-behavior: none !important;
       }
       .search-backdrop.open {
         opacity: 1 !important;
@@ -75,7 +73,7 @@
       }
 
       .search-wrapper {
-        display: none !important;      /* ← AUCUN risque d'affichage/scroll parasite */
+        display: none !important;
         position: fixed !important;
         top: 0 !important;
         left: 0 !important;
@@ -84,6 +82,7 @@
         flex-direction: column !important;
         gap: 10px !important;
         width: 100% !important;
+        max-width: 100% !important;
         max-height: 100dvh !important;
         margin: 0 !important;
         padding: 14px 16px 16px !important;
@@ -92,8 +91,10 @@
         backdrop-filter: blur(30px) saturate(180%) !important;
         box-shadow: 0 12px 40px rgba(10, 10, 10, 0.14) !important;
         border-radius: 0 0 28px 28px !important;
-        overflow: hidden !important;   /* ← le panneau lui-même ne scrolle JAMAIS */
+        overflow: hidden !important;
         box-sizing: border-box !important;
+        touch-action: none !important;
+        overscroll-behavior: none !important;
       }
       .search-wrapper.open {
         display: flex !important;
@@ -102,6 +103,12 @@
       @keyframes searchSlideDown {
         from { transform: translateY(-100%); opacity: 0; }
         to   { transform: translateY(0);     opacity: 1; }
+      }
+
+      html.search-open,
+      body.search-open {
+        overflow: hidden !important;
+        touch-action: none !important;
       }
 
       .search-bar {
@@ -117,6 +124,7 @@
         transition: border-color .2s, box-shadow .2s, background .2s !important;
         box-sizing: border-box !important;
         flex-shrink: 0;
+        touch-action: auto;
       }
       .search-bar:focus-within {
         background: #ffffff !important;
@@ -155,6 +163,7 @@
         transform: none !important;
         -webkit-appearance: none !important;
         appearance: none !important;
+        touch-action: auto !important;
       }
       #search-input::placeholder {
         color: #888 !important;
@@ -185,23 +194,23 @@
         border: 0 !important;
         padding: 0 !important;
         transition: background .15s !important;
+        touch-action: auto;
       }
       .search-close:hover {
         background: rgba(10, 10, 10, 0.12) !important;
         color: #0A0A0A !important;
       }
 
-      /* Suggestions : SEUL élément scrollable, max 55vh */
+      /* Seules les suggestions scrollent (si nécessaire) */
       .search-wrapper .search-suggestions {
         position: static !important;
         display: none !important;
-        flex: 1 1 auto;
-        min-height: 0;
         width: 100% !important;
         max-height: 55vh !important;
         overflow-y: auto !important;
         -webkit-overflow-scrolling: touch !important;
         overscroll-behavior: contain;
+        touch-action: pan-y;
         background: #ffffff !important;
         border-radius: 16px !important;
         box-shadow: 0 4px 16px rgba(10, 10, 10, 0.06) !important;
@@ -259,7 +268,7 @@
         scroll-behavior: smooth;
         -webkit-text-size-adjust: 100%;
         text-size-adjust: 100%;
-        overflow-x: hidden;
+        overflow-x: clip;
       }
       body {
         -webkit-overflow-scrolling: touch;
@@ -409,8 +418,7 @@
         <span>Livraison Dakar &amp; régions · Garantie 12 mois · Cash / Wave / OM</span>
     </div>
 
-    <!-- HEADER : sticky garanti inline -->
-    <header class="header" id="header" style="position: sticky; top: 0; z-index: 100;">
+    <header class="header" id="header">
         <div class="header-inner">
             <div class="header-row">
                 <a href="#" class="brand" aria-label="Accueil Oraimo SN">
@@ -435,7 +443,6 @@
         </div>
     </header>
 
-    <!-- SEARCH MODAL -->
     <div class="search-backdrop" id="search-backdrop"></div>
     <div class="search-wrapper" id="search-wrapper" role="dialog" aria-modal="true" aria-label="Rechercher un produit">
         <div class="search-bar">
@@ -709,13 +716,14 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <script src="supabase-config.js"></script>
-    <script src="products.js"></script>
-    <script src="app.js"></script>
+    <script src="supabase-config.js?v=20241206"></script>
+    <script src="products.js?v=20241206"></script>
+    <script src="app.js?v=20241206"></script>
 
-    <!-- ===== SEARCH MODAL + NAV BAR HIDE-ON-SCROLL ===== -->
     <script>
       (function () {
+        console.log('[oraimo] script interaction v2024-12-06 chargé');
+
         /* ---------- SEARCH MODAL ---------- */
         const btn      = document.getElementById('btn-search');
         const wrapper  = document.getElementById('search-wrapper');
@@ -728,8 +736,8 @@
           if (!wrapper) return;
           wrapper.classList.add('open');
           backdrop?.classList.add('open');
-          document.documentElement.style.overflow = 'hidden';
-          document.body.style.overflow = 'hidden';
+          document.documentElement.classList.add('search-open');
+          document.body.classList.add('search-open');
           setTimeout(() => input?.focus(), 200);
           console.log('[search] ouvert');
         }
@@ -738,8 +746,8 @@
           if (!wrapper) return;
           wrapper.classList.remove('open');
           backdrop?.classList.remove('open');
-          document.documentElement.style.overflow = '';
-          document.body.style.overflow = '';
+          document.documentElement.classList.remove('search-open');
+          document.body.classList.remove('search-open');
           if (input) input.value = '';
           sugg?.classList.remove('active');
           console.log('[search] fermé');
@@ -772,38 +780,41 @@
 
         /* ---------- NAV BAR HIDE-ON-SCROLL ---------- */
         const header = document.getElementById('header');
-        if (!header) return;
+        if (!header) { console.warn('[nav] #header introuvable'); return; }
 
-        let lastY = window.scrollY;
+        function getScrollTop() {
+          return window.scrollY ||
+                 window.pageYOffset ||
+                 document.scrollingElement?.scrollTop ||
+                 document.documentElement.scrollTop ||
+                 document.body.scrollTop ||
+                 0;
+        }
+
+        let lastY = getScrollTop();
         let ticking = false;
 
-        const HIDE_AFTER    = 80;   // commence à cacher après 80px de scroll
-        const DELTA_MIN     = 5;    // minimum de mouvement pour déclencher
-        const TOP_RESET     = 10;   // tout en haut → toujours visible
-        const mqMobile      = window.matchMedia('(max-width: 1024px)');
+        const HIDE_AFTER = 50;
+        const DELTA_MIN  = 4;
+        const TOP_RESET  = 8;
+        const mqMobile   = window.matchMedia('(max-width: 1024px)');
 
         function updateHeader() {
           ticking = false;
+          const y = getScrollTop();
 
-          // Desktop large → header toujours visible
           if (!mqMobile.matches) {
-            if (header.classList.contains('header-hidden')) {
-              header.classList.remove('header-hidden');
-            }
-            lastY = window.scrollY;
+            header.classList.remove('header-hidden');
+            lastY = y;
             return;
           }
 
-          // Search ouvert → on ne cache pas la nav
           if (wrapper?.classList.contains('open')) {
             header.classList.remove('header-hidden');
-            lastY = window.scrollY;
+            lastY = y;
             return;
           }
 
-          const y = window.scrollY;
-
-          // Tout en haut → visible
           if (y < TOP_RESET) {
             header.classList.remove('header-hidden');
             lastY = y;
@@ -811,15 +822,11 @@
           }
 
           const delta = y - lastY;
-
-          // Trop petit mouvement → ignorer
           if (Math.abs(delta) < DELTA_MIN) return;
 
           if (delta > 0 && y > HIDE_AFTER) {
-            // Scroll vers le BAS → cache la nav bar
             header.classList.add('header-hidden');
           } else if (delta < 0) {
-            // Scroll vers le HAUT (même 5px) → montre la nav bar
             header.classList.remove('header-hidden');
           }
 
@@ -833,16 +840,19 @@
           }
         }, { passive: true });
 
-        // Sécurité : si on passe desktop → on retire la classe
+        document.addEventListener('scroll', () => {
+          if (!ticking) {
+            requestAnimationFrame(updateHeader);
+            ticking = true;
+          }
+        }, { passive: true });
+
         mqMobile.addEventListener('change', () => {
           if (!mqMobile.matches) header.classList.remove('header-hidden');
-          lastY = window.scrollY;
+          lastY = getScrollTop();
         });
 
-        // Sécurité : si un autre script ouvre le panier, on force le header visible
-        window.addEventListener('resize', () => {
-          lastY = window.scrollY;
-        }, { passive: true });
+        console.log('[nav] hide-on-scroll actif — threshold:', HIDE_AFTER, 'px');
       })();
     </script>
 </body>
