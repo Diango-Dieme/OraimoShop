@@ -829,8 +829,6 @@ function closeInfo() {
   document.body.classList.remove('no-scroll');
 }
 
-// Le lien admin est maintenant un <a href="admin.html"> natif — plus besoin de JS.
-// On garde uniquement le raccourci clavier.
 function initAdminAccess() {
   document.addEventListener('keydown', e => {
     const isMac = navigator.platform.toUpperCase().includes('MAC');
@@ -842,23 +840,10 @@ function initAdminAccess() {
   });
 }
 
-// =============================================
-//  RECHERCHE — FIX COMPLET
-// =============================================
 function initSearch() {
   const input = $('search-input');
   const sugg = $('search-suggestions');
   if (!input || !sugg) return;
-
-  input.style.cssText += `
-    ;color:#0A0A0A !important;
-    -webkit-text-fill-color:#0A0A0A !important;
-    background-color:#FFFFFF !important;
-    opacity:1 !important;
-    visibility:visible !important;
-    caret-color:#10B981 !important;
-    font-size:15px !important;
-  `;
 
   let debounceTimer;
 

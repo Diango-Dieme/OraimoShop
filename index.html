@@ -22,9 +22,29 @@
 
     <style>
       /* ============================================================
-         SEARCH MODAL — déployé par le bouton loupe du header.
+         NAV BAR (HEADER) — HIDE ON SCROLL (mobile + tablette ≤ 1024px)
+         Cible : <header class="header"> = logo + 🔍 + 📦 + 🛒
          ============================================================ */
+      .header {
+        transition: transform .32s cubic-bezier(.4, 0, .2, 1),
+                    box-shadow .25s ease !important;
+        will-change: transform;
+        z-index: 50;
+      }
+      .header.header-hidden {
+        transform: translateY(-100%) !important;
+        box-shadow: none !important;
+      }
 
+      @media (min-width: 1025px) {
+        .header {
+          transform: none !important;
+        }
+      }
+
+      /* ============================================================
+         SEARCH MODAL
+         ============================================================ */
       .header .search-wrapper,
       .header-inner > .search-wrapper {
         display: none !important;
@@ -223,19 +243,7 @@
       }
 
       /* ============================================================
-         HEADER HIDE-ON-SCROLL (mobile + tablette)
-         ============================================================ */
-      .header {
-        transition: transform .32s cubic-bezier(.4, 0, .2, 1),
-                    box-shadow .25s ease !important;
-        will-change: transform;
-      }
-      .header.header-hidden {
-        transform: translateY(-100%) !important;
-      }
-
-      /* ============================================================
-         SCROLL FLUIDE
+         SCROLL FLUIDE + FACTURE + FOOTER
          ============================================================ */
       html {
         scroll-behavior: smooth;
@@ -252,7 +260,6 @@
       .orders-list,
       .search-suggestions { -webkit-overflow-scrolling: touch; }
 
-      /* FACTURE */
       .inv-timeline { display: flex; justify-content: space-between; position: relative; margin: 16px 0 24px; padding: 0 8px; }
       .inv-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 13px; border-bottom: 1px solid #f5f5f5; }
 
@@ -358,7 +365,6 @@
         .inv-ref-large { font-size: 16px; }
       }
 
-      /* FOOTER */
       .footer, footer.footer { margin-bottom: 0 !important; margin-top: 0 !important; }
       #mobile-bar:not(.active) { display: none !important; }
       @media (max-width: 768px) {
@@ -373,7 +379,6 @@
         pointer-events: none !important;
       }
 
-      /* LIEN ADMIN */
       a.admin-trigger {
         display: inline-block;
         text-decoration: none;
@@ -419,7 +424,6 @@
         </div>
     </header>
 
-    <!-- SEARCH MODAL -->
     <div class="search-backdrop" id="search-backdrop"></div>
     <div class="search-wrapper" id="search-wrapper" role="dialog" aria-modal="true" aria-label="Rechercher un produit">
         <div class="search-bar">
@@ -697,7 +701,7 @@
     <script src="products.js"></script>
     <script src="app.js"></script>
 
-    <!-- ===== SEARCH MODAL + HEADER HIDE-ON-SCROLL ===== -->
+    <!-- ===== SEARCH MODAL + NAV BAR HIDE-ON-SCROLL ===== -->
     <script>
       (function () {
         /* ---------- SEARCH MODAL ---------- */
@@ -750,29 +754,48 @@
           }
         });
 
-        /* ---------- HEADER HIDE-ON-SCROLL ---------- */
+        /* ---------- NAV BAR (HEADER) HIDE-ON-SCROLL ---------- */
         const header = document.getElementById('header');
         if (!header) return;
+
+        const mqMobile = window.matchMedia('(max-width: 1024px)');
+
+        function ensureHeaderPosition() {
+          if (!mqMobile.matches) {
+            header.style.position = '';
+            header.style.top = '';
+            header.style.zIndex = '';
+            return;
+          }
+          const cs = getComputedStyle(header);
+          const pos = cs.position;
+          if (pos !== 'sticky' && pos !== 'fixed') {
+            header.style.position = 'sticky';
+            header.style.top = '0';
+            header.style.zIndex = '50';
+            console.log('[nav-fix] Header forcé en position: sticky (style.css ne le faisait pas)');
+          }
+        }
+
+        ensureHeaderPosition();
+        mqMobile.addEventListener('change', ensureHeaderPosition);
 
         let lastY = window.scrollY;
         let ticking = false;
 
-        const HIDE_THRESHOLD = 80;   // ne rien cacher avant 80px de scroll
-        const DELTA_MIN      = 6;    // minimum de pixels pour déclencher
-        const TOP_RESET      = 10;   // tout en haut → toujours visible
-        const mqMobile       = window.matchMedia('(max-width: 1024px)');
+        const HIDE_THRESHOLD = 80;
+        const DELTA_MIN      = 6;
+        const TOP_RESET      = 10;
 
         function updateHeader() {
           ticking = false;
 
-          // Desktop → header toujours visible
           if (!mqMobile.matches) {
             header.classList.remove('header-hidden');
             lastY = window.scrollY;
             return;
           }
 
-          // Modale search ouverte → ne pas cacher
           if (wrapper?.classList.contains('open')) {
             header.classList.remove('header-hidden');
             lastY = window.scrollY;
@@ -781,7 +804,6 @@
 
           const y = window.scrollY;
 
-          // Tout en haut → visible
           if (y < TOP_RESET) {
             header.classList.remove('header-hidden');
             lastY = y;
@@ -792,10 +814,8 @@
           if (Math.abs(delta) < DELTA_MIN) return;
 
           if (delta > 0 && y > HIDE_THRESHOLD) {
-            // Scroll bas → on cache
             header.classList.add('header-hidden');
           } else if (delta < 0) {
-            // Scroll haut → on montre
             header.classList.remove('header-hidden');
           }
 
@@ -809,11 +829,10 @@
           }
         }, { passive: true });
 
-        // Changement de breakpoint (rotation, resize)
-        mqMobile.addEventListener('change', () => {
-          if (!mqMobile.matches) header.classList.remove('header-hidden');
+        window.addEventListener('resize', () => {
+          ensureHeaderPosition();
           lastY = window.scrollY;
-        });
+        }, { passive: true });
       })();
     </script>
 </body>
