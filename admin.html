@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Oraimo SN</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'DM Sans',system-ui,sans-serif}
+  body{background:#F5F4F0;color:#0A0A0A;padding:16px;min-height:100vh}
+  .wrap{max-width:900px;margin:0 auto}
+  h1{font-size:22px;margin-bottom:16px}
+  .card{background:white;border-radius:14px;padding:20px;box-shadow:0 4px 16px rgba(0,0,0,.06);margin-bottom:16px}
+  input,select,button{font-size:15px;padding:12px;border-radius:10px;border:1px solid #ddd;width:100%;margin-bottom:10px;font-family:inherit}
+  button{background:#0A0A0A;color:white;border:none;font-weight:700;cursor:pointer;transition:background .15s}
+  button:hover{background:#10B981}
+  button.secondary{background:#eee;color:#0A0A0A}
+  button.secondary.active{background:#10B981;color:white}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .row button{width:auto;flex:1;min-width:110px;margin-bottom:0}
+  .order{border:1px solid #eee;border-radius:12px;padding:16px;margin-bottom:12px;background:white}
+  .order.pending{border-left:4px solid #F59E0B}
+  .order.confirmed{border-left:4px solid #10B981}
+  .order.delivered{border-left:4px solid #3B82F6}
+  .order.cancelled{border-left:4px solid #EF4444;opacity:.6}
+  .order-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .ref{font-weight:800;font-size:16px}
+  .status{font-size:11px;padding:3px 10px;border-radius:999px;background:#f3f4f6;text-transform:uppercase;font-weight:700}
+  .meta{font-size:13px;color:#555;margin-bottom:4px}
+  .items{font-size:13px;background:#fafafa;padding:10px;border-radius:8px;margin:8px 0;line-height:1.6}
+  .actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .actions a,.actions button{padding:8px 14px;font-size:12px;border-radius:8px;width:auto;text-decoration:none;display:inline-block;margin:0}
+  .wa{background:#25D366;color:white;font-weight:700}
+  .hidden{display:none}
+  .badge{display:inline-block;padding:2px 8px;background:#10B981;color:white;border-radius:999px;font-size:11px;margin-left:8px;vertical-align:middle}
+  #toast-a{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0A0A0A;color:white;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9999}
+  #toast-a.active{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- Login -->
+  <div id="login" class="card">
+    <h1>🔐 Connexion Admin</h1>
+    <input id="email" type="email" placeholder="Email admin" autocomplete="email">
+    <input id="password" type="password" placeholder="Mot de passe" autocomplete="current-password">
+    <button onclick="login()">Se connecter</button>
+    <div id="login-error" style="color:#EF4444;font-size:13px;margin-top:8px;"></div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dash" class="hidden">
+    <div class="card">
+      <h1>📦 Commandes <span id="count" class="badge">0</span></h1>
+      <div class="row">
+        <button class="secondary active" data-filter="pending"   onclick="loadOrders('pending', this)">En attente</button>
+        <button class="secondary"        data-filter="confirmed" onclick="loadOrders('confirmed', this)">Confirmées</button>
+        <button class="secondary"        data-filter="delivered" onclick="loadOrders('delivered', this)">Livrées</button>
+        <button class="secondary"        data-filter="all"       onclick="loadOrders('all', this)">Toutes</button>
+        <button class="secondary"        onclick="logout()">Déconnexion</button>
+      </div>
+    </div>
+    <div id="orders"></div>
+  </div>
+</div>
+
+<div id="toast-a"></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL      = "https://hlhucdxjzsmwzpqinkmn.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_n9CAnwKgZ4kfzPN31iTF_g_NpOVzoEQ";
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let activeFilter = "pending";
+let realtimeChannel = null;
+
+function toast(msg) {
+  const t = document.getElementById('toast-a');
+  t.textContent = msg;
+  t.classList.add('active');
+  setTimeout(() => t.classList.remove('active'), 2200);
+}
+
+window.login = async () => {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const errEl = document.getElementById('login-error');
+  errEl.textContent = '';
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) { errEl.textContent = error.message; return; }
+  showDash();
+};
+
+window.logout = async () => {
+  await supabase.auth.signOut();
+  location.reload();
+};
+
+async function showDash() {
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) return;
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('dash').classList.remove('hidden');
+
+  loadOrders('pending');
+
+  if (realtimeChannel) supabase.removeChannel(realtimeChannel);
+  realtimeChannel = supabase.channel('orders-rt')
+    .on('postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'orders' },
+      (payload) => {
+        toast("🔔 Nouvelle commande : " + (payload.new?.order_ref || ''));
+        loadOrders(activeFilter);
+      })
+    .subscribe();
+}
+
+window.loadOrders = async (filter = "pending", btnEl = null) => {
+  activeFilter = filter;
+
+  // Met à jour le bouton actif
+  document.querySelectorAll('.row button[data-filter]').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  else {
+    const match = document.querySelector(`.row button[data-filter="${filter}"]`);
+    if (match) match.classList.add('active');
+  }
+
+  let q = supabase.from('orders').select('*')
+    .order('created_at', { ascending: false })
+    .limit(200);
+  if (filter !== 'all') q = q.eq('status', filter);
+
+  const { data, error } = await q;
+  const el = document.getElementById('orders');
+  if (error) {
+    el.innerHTML = `<div class="card">Erreur : ${error.message}</div>`;
+    return;
+  }
+  document.getElementById('count').textContent = data.length;
+
+  if (!data.length) {
+    el.innerHTML = `<div class="card">Aucune commande.</div>`;
+    return;
+  }
+  el.innerHTML = data.map(renderOrder).join('');
+};
+
+function renderOrder(o) {
+  const date = new Date(o.created_at).toLocaleString('fr-FR');
+  const itemsHtml = (o.items || []).map(i =>
+    `• ${i.name}${i.variant ? ' — ' + i.variant : ''} ×${i.qty} — ${(i.price * i.qty).toLocaleString('fr-FR')} F`
+  ).join('<br>');
+
+  const phone = (o.client_phone || '').replace(/\D/g, '');
+  const intl = phone.startsWith('221') ? phone : '221' + phone.replace(/^0/, '');
+  const waMsg = encodeURIComponent(
+    `Bonjour ${o.client_name},\n\n` +
+    `Votre commande *${o.order_ref}* est confirmée ✅\n` +
+    `Total : *${Number(o.total).toLocaleString('fr-FR')} FCFA*\n` +
+    `Paiement : ${o.payment_method}\n` +
+    (o.delivery_zone === 'retrait'
+      ? 'Retrait sur place.'
+      : 'Livraison : ' + o.delivery_zone + ' — ' + (o.delivery_address || ''))
+  );
+  const waLink = `https://wa.me/${intl}?text=${waMsg}`;
+
+  return `<div class="order ${o.status}">
+    <div class="order-head">
+      <span class="ref">${o.order_ref}</span>
+      <span class="status">${o.status}</span>
+    </div>
+    <div class="meta"><strong>${o.client_name}</strong> · ${o.client_phone}</div>
+    <div class="meta">${o.delivery_address || '—'} · ${o.delivery_zone}</div>
+    <div class="meta">${date} · Contact : ${o.contact_pref} · Paiement : ${o.payment_method}</div>
+    <div class="items">${itemsHtml}</div>
+    <div class="meta"><strong>Total : ${Number(o.total).toLocaleString('fr-FR')} FCFA</strong>
+      (dont livraison ${Number(o.delivery_fee).toLocaleString('fr-FR')} F)</div>
+    <div class="actions">
+      <a href="${waLink}" target="_blank" class="wa">💬 WhatsApp client</a>
+      ${o.status === 'pending'   ? `<button onclick="updateStatus('${o.id}','confirmed')" style="background:#10B981;color:white">✅ Confirmer</button>` : ''}
+      ${o.status === 'confirmed' ? `<button onclick="updateStatus('${o.id}','delivered')" style="background:#3B82F6;color:white">📦 Livré</button>` : ''}
+      ${o.status !== 'cancelled' ? `<button onclick="updateStatus('${o.id}','cancelled')" style="background:#EF4444;color:white">✕ Annuler</button>` : ''}
+    </div>
+  </div>`;
+}
+
+window.updateStatus = async (id, status) => {
+  const { error } = await supabase.from('orders').update({ status }).eq('id', id);
+  if (error) { toast("Erreur : " + error.message); return; }
+  toast("Statut mis à jour → " + status);
+  loadOrders(activeFilter);
+};
+
+// Au chargement : session existante ?
+(async () => {
+  const { data } = await supabase.auth.getSession();
+  if (data.session) showDash();
+})();
+</script>
+</body>
+</html>
