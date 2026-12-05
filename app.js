@@ -1,8 +1,7 @@
 // =============================================
-//  ORAIMO SN — Logique (v9 — Supabase + Admin secret)
+//  ORAIMO SN — Logique (v11 — Search fix + Suivi/Facture)
 // =============================================
 
-// ----- Config business -----
 const WHATSAPP_NUMBER = "221776853433";
 const WAVE_NUMBER     = "+221 77 685 34 33";
 const OM_NUMBER       = "+221 77 685 34 33";
@@ -12,13 +11,11 @@ const DELIVERY_LABELS = { dakar: "Dakar", regions: "Autres régions", retrait: "
 
 const SOCIAL_LINKS = { facebook: "#", instagram: "#", tiktok: "#" };
 
-// Fallback image
 const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
   `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><rect width='200' height='200' fill='#0A0A0A'/><text x='100' y='105' fill='#34D399' font-family='sans-serif' font-size='16' text-anchor='middle'>Oraimo</text></svg>`
 );
 window.FALLBACK_IMG = FALLBACK_IMG;
 
-// ----- Affiches marquee -----
 const AD_CARDS = [
   { src: "autres affiche pub (1).jpg", title: "SpaceBuds Pro.",       sub: "L'expérience audio ultime.",       alt: "Oraimo SpaceBuds" },
   { src: "autres affiche pub (2).jpg", title: "Design primé.",        sub: "Un boîtier interactif unique.",    alt: "Oraimo SpaceBuds Pack" },
@@ -37,7 +34,6 @@ const AD_CARDS = [
   { src: "pub deco  (3).jpg",          title: "82h d'autonomie.",     sub: "Le casque BoomPop Pro.",           alt: "Oraimo BoomPop" }
 ];
 
-// ----- Info modales -----
 const INFO_PAGES = {
   livraison: {
     title: "Livraison & Retours",
@@ -71,7 +67,6 @@ const INFO_PAGES = {
   }
 };
 
-// ----- Catégories pills -----
 const CATEGORIES = [
   { key: 'all',        label: 'Tous' },
   { key: 'packs',      label: 'Packs Promo' },
@@ -83,7 +78,6 @@ const CATEGORIES = [
   { key: 'audio',      label: 'Audio' }
 ];
 
-// ----- État global -----
 let cart = [];
 let currentCategory = 'all';
 let searchQuery = '';
@@ -99,14 +93,12 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 const formatPrice = n => Number(n || 0).toLocaleString('fr-FR') + ' FCFA';
 const $ = id => document.getElementById(id);
 
-// ----- Chargement panier sécurisé -----
 try {
   const rawCart = localStorage.getItem('oraimo_cart');
   cart = rawCart ? JSON.parse(rawCart) : [];
   if (!Array.isArray(cart)) cart = [];
   cart = cart.map(i => i.key ? i : { key: i.id, id: i.id, variant: i.variant || '', qty: i.qty || 1 });
 } catch (e) {
-  console.warn('Panier corrompu, réinitialisé.', e);
   cart = [];
   localStorage.removeItem('oraimo_cart');
 }
@@ -116,9 +108,6 @@ function persistCart() {
   catch (e) { console.warn('persistCart failed', e); }
 }
 
-// =============================================
-//  TOAST
-// =============================================
 function showToast(msg) {
   const t = $('toast');
   if (!t) return;
@@ -128,23 +117,22 @@ function showToast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('active'), 2400);
 }
 
-// =============================================
-//  HEADER / SCROLL
-// =============================================
 function initScrollProgress() {
   const bar = $('scroll-progress');
   const header = $('header');
-  window.addEventListener('scroll', () => {
+  let ticking = false;
+  const update = () => {
     const total = document.documentElement.scrollHeight - window.innerHeight;
     const pct = total > 0 ? (window.scrollY / total) * 100 : 0;
     if (bar) bar.style.width = pct + '%';
     if (header) header.classList.toggle('scrolled', window.scrollY > 20);
+    ticking = false;
+  };
+  window.addEventListener('scroll', () => {
+    if (!ticking) { requestAnimationFrame(update); ticking = true; }
   }, { passive: true });
 }
 
-// =============================================
-//  HERO CAROUSEL
-// =============================================
 window.setHeroSlide = (n) => {
   heroSlideIndex = n;
   const slides = document.querySelectorAll('.carousel-slide');
@@ -165,9 +153,6 @@ function startHeroAutoRotate() {
   }, 5000);
 }
 
-// =============================================
-//  MARQUEE PUBLICITAIRE
-// =============================================
 function initAdMarquee() {
   const track = $('ad-track');
   if (!track) return;
@@ -183,9 +168,6 @@ function initAdMarquee() {
   track.innerHTML = html + html;
 }
 
-// =============================================
-//  CATÉGORIES
-// =============================================
 function renderCategories() {
   const container = $('category-pills');
   if (!container) return;
@@ -211,9 +193,6 @@ window.filterCategory = (cat) => {
   }, 50);
 };
 
-// =============================================
-//  GRILLE PRODUITS
-// =============================================
 function getFilteredProducts() {
   let list = [...ORAIMO_PRODUCTS];
 
@@ -278,7 +257,7 @@ function renderProducts() {
   }
 
   if (!products.length) {
-    grid.innerHTML = '<p class="empty-msg" style="grid-column:1/-1;padding:32px;text-align:center;color:var(--ink-3)">Aucun produit ne correspond à votre recherche.</p>';
+    grid.innerHTML = '<p class="empty-msg" style="grid-column:1/-1;padding:32px;text-align:center;color:#999">Aucun produit ne correspond à votre recherche.</p>';
     return;
   }
 
@@ -299,9 +278,6 @@ window.quickAdd = (id) => {
   addToCart(id, null);
 };
 
-// =============================================
-//  VUE PRODUIT
-// =============================================
 function showProductView(id) {
   const p = ORAIMO_PRODUCTS.find(x => x.id === id);
   if (!p) {
@@ -415,19 +391,12 @@ function handleRoute() {
   }
 }
 
-// =============================================
-//  PANIER
-// =============================================
 function addToCart(productId, variant) {
   const p = ORAIMO_PRODUCTS.find(x => x.id === productId);
   if (!p) return;
-  if (!p.stock) {
-    showToast('Produit indisponible');
-    return;
-  }
+  if (!p.stock) { showToast('Produit indisponible'); return; }
   if (p.variants && p.variants.length > 0 && !variant) {
-    showToast('Veuillez choisir une variante');
-    return;
+    showToast('Veuillez choisir une variante'); return;
   }
   const key = productId + (variant ? '::' + variant : '');
   const existing = cart.find(i => i.key === key);
@@ -529,10 +498,7 @@ function closeCart() {
 }
 
 function goToCheckout() {
-  if (!cart.length) {
-    showToast('Votre panier est vide');
-    return;
-  }
+  if (!cart.length) { showToast('Votre panier est vide'); return; }
   $('cart-step-1').style.display = 'none';
   $('cart-step-2').style.display = 'flex';
   $('cart-step-title').textContent = 'Vos informations';
@@ -548,18 +514,15 @@ function backToCart() {
 function updateCheckoutRecap() {
   const recap = $('checkout-recap');
   if (!recap) return;
-
   const sub = cartSubtotal();
   const zone = $('delivery-zone')?.value || 'dakar';
   const fee = DELIVERY_FEES[zone] ?? 0;
   const total = sub + fee;
-
   recap.innerHTML = `
     <div class="row"><span>Sous-total</span><span>${formatPrice(sub)}</span></div>
     <div class="row"><span>Livraison (${DELIVERY_LABELS[zone] || zone})</span><span>${formatPrice(fee)}</span></div>
     <div class="row total"><span>Total</span><span>${formatPrice(total)}</span></div>
   `;
-
   const label = $('address-label');
   const input = $('client-address');
   if (label && input) {
@@ -588,54 +551,30 @@ function updatePaymentInstructions() {
   }
 }
 
-// =============================================
-//  SUPABASE — Création de commande sécurisée
-// =============================================
 async function placeOrderToSupabase({ name, phone, zone, address, contact, payment }) {
   if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) {
     throw new Error("Supabase non configuré (supabase-config.js manquant ?)");
   }
-
   const items = cart.map(it => {
     const p = ORAIMO_PRODUCTS.find(x => x.id === it.id);
-    return {
-      id: it.id,
-      name: p?.name || "Produit",
-      variant: it.variant || null,
-      qty: it.qty,
-      price: p?.price || 0
-    };
+    return { id: it.id, name: p?.name || "Produit", variant: it.variant || null, qty: it.qty, price: p?.price || 0 };
   });
-
   const subtotal     = items.reduce((s, i) => s + i.price * i.qty, 0);
   const delivery_fee = DELIVERY_FEES[zone] ?? 0;
   const total        = subtotal + delivery_fee;
 
   const res = await fetch(`${window.SUPABASE_URL}/rest/v1/rpc/create_order`, {
     method: "POST",
-    headers: {
-      "apikey": window.SUPABASE_ANON_KEY,
-      "Content-Type": "application/json"
-    },
+    headers: { "apikey": window.SUPABASE_ANON_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({
-      p_client_name:      name,
-      p_client_phone:     phone,
-      p_delivery_zone:    zone,
-      p_delivery_address: address || "",
-      p_contact_pref:     contact,
-      p_payment_method:   payment,
-      p_items:            items,
-      p_subtotal:         subtotal,
-      p_delivery_fee:     delivery_fee,
-      p_total:            total
+      p_client_name: name, p_client_phone: phone, p_delivery_zone: zone,
+      p_delivery_address: address || "", p_contact_pref: contact, p_payment_method: payment,
+      p_items: items, p_subtotal: subtotal, p_delivery_fee: delivery_fee, p_total: total
     })
   });
-
-  if (!res.ok) {
-    const err = await res.text();
-    throw new Error("Erreur enregistrement : " + err);
-  }
-  return await res.json();
+  if (!res.ok) { const err = await res.text(); throw new Error("Erreur enregistrement : " + err); }
+  const json = await res.json();
+  return Object.assign({}, json, { subtotal, delivery_fee });
 }
 
 function showOrderSuccess(order) {
@@ -646,22 +585,28 @@ function showOrderSuccess(order) {
   step1.innerHTML = `
     <div style="text-align:center;padding:32px 16px;overflow-y:auto;">
       <div style="font-size:64px;margin-bottom:12px;">✅</div>
-      <h2 style="font-family:var(--font-display);font-size:24px;margin-bottom:8px;">Commande enregistrée</h2>
-      <p style="color:var(--ink-2);margin-bottom:24px;line-height:1.5;">Ta commande a bien été transmise.<br>Notre équipe te contacte sous peu.</p>
-      <div style="background:var(--bg);padding:16px 24px;border-radius:12px;display:inline-block;margin-bottom:20px;">
-        <div style="font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;">Référence</div>
-        <div style="font-family:var(--font-display);font-size:24px;font-weight:800;letter-spacing:.05em;">${order.order_ref}</div>
+      <h2 style="font-size:24px;margin-bottom:8px;font-weight:800;">Commande enregistrée</h2>
+      <p style="color:#555;margin-bottom:24px;line-height:1.5;">Ta commande a bien été transmise.<br>Notre équipe te contacte sous peu.</p>
+      <div style="background:#F5F4F0;padding:16px 24px;border-radius:12px;display:inline-block;margin-bottom:20px;">
+        <div style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;">Référence</div>
+        <div style="font-size:24px;font-weight:800;letter-spacing:.05em;">${order.order_ref}</div>
       </div>
-      <div style="font-size:13px;color:var(--ink-2);margin-bottom:24px;line-height:1.6;">
+      <div style="font-size:13px;color:#555;margin-bottom:24px;line-height:1.6;">
         Total : <strong>${formatPrice(order.total)}</strong><br>
         ${DELIVERY_LABELS[order.delivery_zone] || order.delivery_zone} · Paiement ${order.payment_method}
       </div>
-      <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Bonjour, je viens de passer la commande ' + order.order_ref)}"
-         target="_blank" rel="noopener"
-         style="display:inline-block;background:#25D366;color:white;padding:14px 24px;border-radius:999px;font-weight:700;text-decoration:none;margin-bottom:12px;">
-        💬 Contacter sur WhatsApp
-      </a>
-      <div style="font-size:12px;color:var(--ink-3);margin-top:8px;">Conservez cette référence pour tout suivi.</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px;">
+        <button onclick="openInvoice('${order.order_ref}')"
+          style="background:#0A0A0A;color:white;padding:14px 24px;border-radius:999px;font-weight:700;border:none;cursor:pointer;font-size:14px;">
+          🧾 Voir ma facture
+        </button>
+        <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Bonjour, je viens de passer la commande ' + order.order_ref)}"
+           target="_blank" rel="noopener"
+           style="display:inline-block;background:#25D366;color:white;padding:14px 24px;border-radius:999px;font-weight:700;text-decoration:none;">
+          💬 Contacter sur WhatsApp
+        </a>
+      </div>
+      <div style="font-size:12px;color:#888;margin-top:8px;">Conservez cette référence pour tout suivi.</div>
     </div>`;
   $('cart-step-title').textContent = 'Commande confirmée';
 }
@@ -675,26 +620,13 @@ async function handleCheckout() {
   const payment = document.querySelector('input[name="payment"]:checked')?.value || 'Cash';
 
   let ok = true;
-  $('err-name').textContent    = '';
-  $('err-phone').textContent   = '';
+  $('err-name').textContent = '';
+  $('err-phone').textContent = '';
   $('err-address').textContent = '';
-
-  if (name.length < 2) {
-    $('err-name').textContent = 'Nom requis';
-    ok = false;
-  }
-  if (!/^[+\d][\d\s]{7,}$/.test(phone)) {
-    $('err-phone').textContent = 'Numéro invalide (min 9 chiffres)';
-    ok = false;
-  }
-  if (zone !== 'retrait' && !address) {
-    $('err-address').textContent = 'Adresse requise';
-    ok = false;
-  }
-  if (!cart.length) {
-    showToast('Panier vide');
-    ok = false;
-  }
+  if (name.length < 2) { $('err-name').textContent = 'Nom requis'; ok = false; }
+  if (!/^[+\d][\d\s]{7,}$/.test(phone)) { $('err-phone').textContent = 'Numéro invalide (min 9 chiffres)'; ok = false; }
+  if (zone !== 'retrait' && !address) { $('err-address').textContent = 'Adresse requise'; ok = false; }
+  if (!cart.length) { showToast('Panier vide'); ok = false; }
   if (!ok) return;
 
   const btn = $('btn-checkout');
@@ -704,16 +636,19 @@ async function handleCheckout() {
 
   try {
     const order = await placeOrderToSupabase({ name, phone, zone, address, contact, payment });
-
     try {
       const raw = localStorage.getItem('oraimo_orders');
       const localOrders = raw ? JSON.parse(raw) : [];
       localOrders.unshift({
-        ref: order.order_ref,
-        total: order.total,
+        ref: order.order_ref, order_ref: order.order_ref,
+        client_name: name, client_phone: phone,
+        delivery_zone: zone, delivery_address: address,
+        payment_method: payment, contact_pref: contact,
+        subtotal: order.subtotal, delivery_fee: order.delivery_fee,
+        total: order.total, items: order.items,
         status: 'pending',
         date: new Date().toISOString(),
-        items: order.items
+        created_at: new Date().toISOString()
       });
       localStorage.setItem('oraimo_orders', JSON.stringify(localOrders.slice(0, 30)));
     } catch (e) { console.warn(e); }
@@ -721,7 +656,6 @@ async function handleCheckout() {
     cart = [];
     persistCart();
     updateCartUI();
-
     showOrderSuccess(order);
   } catch (err) {
     console.error(err);
@@ -732,9 +666,125 @@ async function handleCheckout() {
   }
 }
 
-// =============================================
-//  MES COMMANDES (locales)
-// =============================================
+async function fetchOrder(query) {
+  const q = (query || '').trim();
+  if (!q) return null;
+  if (window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
+    try {
+      const res = await fetch(`${window.SUPABASE_URL}/rest/v1/rpc/track_order`, {
+        method: 'POST',
+        headers: { apikey: window.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_query: q })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && data.length) return data[0];
+      }
+    } catch (e) { console.warn('RPC track_order indisponible :', e); }
+  }
+  try {
+    const list = JSON.parse(localStorage.getItem('oraimo_orders') || '[]');
+    const qLow = q.toLowerCase().replace(/\s/g, '');
+    return list.find(o =>
+      (o.order_ref || o.ref || '').toLowerCase() === qLow ||
+      (o.client_phone || '').replace(/\s/g, '').includes(qLow)
+    ) || null;
+  } catch { return null; }
+}
+
+async function openInvoice(ref) {
+  const modal = $('invoice-modal');
+  const overlay = $('invoice-overlay');
+  const content = $('invoice-content');
+  if (!modal || !overlay || !content) return;
+  content.innerHTML = '<p style="text-align:center;padding:40px;color:#888">Chargement…</p>';
+  modal.classList.add('active');
+  overlay.classList.add('active');
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('no-scroll');
+  try {
+    const order = await fetchOrder(ref);
+    if (!order) {
+      content.innerHTML = '<p style="text-align:center;padding:40px;color:#DC2626">Commande introuvable.</p>';
+      return;
+    }
+    renderInvoice(content, order);
+  } catch (e) {
+    content.innerHTML = `<p style="text-align:center;padding:40px;color:#DC2626">Erreur : ${e.message}</p>`;
+  }
+}
+window.openInvoice = openInvoice;
+
+function closeInvoice() {
+  $('invoice-modal')?.classList.remove('active');
+  $('invoice-overlay')?.classList.remove('active');
+  document.body.classList.remove('no-scroll');
+}
+window.closeInvoice = closeInvoice;
+
+function renderInvoice(el, o) {
+  const dateStr = o.created_at || o.date || new Date().toISOString();
+  const date = new Date(dateStr).toLocaleString('fr-FR');
+  const ref = o.order_ref || o.ref;
+  const steps = [
+    { k: 'pending',   l: 'Reçue',     i: '📥' },
+    { k: 'confirmed', l: 'Confirmée', i: '✅' },
+    { k: 'delivered', l: 'Livrée',    i: '📦' }
+  ];
+  const idx = { pending: 0, confirmed: 1, delivered: 2, cancelled: -1 }[o.status] ?? 0;
+  const cancelled = o.status === 'cancelled';
+  const timeline = steps.map((st, i) => {
+    let cls = '';
+    if (!cancelled) {
+      if (i < idx) cls = 'done';
+      else if (i === idx) cls = 'done current';
+    }
+    return `<div class="inv-step ${cls}"><div class="inv-dot">${cls ? '✓' : st.i}</div><div class="inv-label">${st.l}</div></div>`;
+  }).join('');
+  const pct = cancelled ? 0 : (idx / (steps.length - 1)) * 100;
+
+  const itemsHtml = (o.items || []).map(i => `
+    <div class="inv-row">
+      <span>${i.name}${i.variant ? ' — ' + i.variant : ''} ×${i.qty}</span>
+      <span>${Number(i.price * i.qty).toLocaleString('fr-FR')} F</span>
+    </div>`).join('');
+
+  el.innerHTML = `
+    <div class="invoice">
+      <div class="inv-head">
+        <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#888">Oraimo SN — Facture</div>
+        <div class="inv-ref-badge">${ref}</div>
+        <button class="inv-copy" id="inv-copy-btn">📋 Copier la référence</button>
+      </div>
+      <div class="inv-timeline">
+        <div class="inv-progress" style="width:calc(${pct}% - 24px)"></div>
+        ${timeline}
+      </div>
+      <div class="inv-block">
+        <div class="inv-row"><span>Client</span><strong>${o.client_name || '—'}</strong></div>
+        <div class="inv-row"><span>Téléphone</span><strong>${o.client_phone || '—'}</strong></div>
+        <div class="inv-row"><span>Date</span><strong>${date}</strong></div>
+        <div class="inv-row"><span>Zone</span><strong>${o.delivery_zone || '—'}</strong></div>
+        <div class="inv-row"><span>Adresse</span><strong>${o.delivery_address || '—'}</strong></div>
+        <div class="inv-row"><span>Paiement</span><strong>${o.payment_method || '—'}</strong></div>
+      </div>
+      <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#888;margin-bottom:8px">Articles</div>
+      ${itemsHtml || '<p style="color:#888;font-size:13px">—</p>'}
+      <div class="inv-row"><span>Sous-total</span><span>${Number(o.subtotal || 0).toLocaleString('fr-FR')} F</span></div>
+      <div class="inv-row"><span>Livraison</span><span>${Number(o.delivery_fee || 0).toLocaleString('fr-FR')} F</span></div>
+      <div class="inv-row total"><span>Total</span><span>${Number(o.total || 0).toLocaleString('fr-FR')} FCFA</span></div>
+      <p style="font-size:11px;color:#888;text-align:center;margin-top:20px;line-height:1.6">
+        Présentez cette référence au livreur.<br>Support : WhatsApp ${WHATSAPP_NUMBER}
+      </p>
+    </div>`;
+
+  const copyBtn = document.getElementById('inv-copy-btn');
+  if (copyBtn) copyBtn.onclick = async () => {
+    try { await navigator.clipboard.writeText(ref); showToast('📋 Référence copiée'); }
+    catch { showToast(ref); }
+  };
+}
+
 function openOrders() {
   const modal = $('orders-modal');
   const overlay = $('orders-overlay');
@@ -747,30 +797,21 @@ function openOrders() {
 }
 
 function closeOrders() {
-  const modal = $('orders-modal');
-  const overlay = $('orders-overlay');
-  if (!modal || !overlay) return;
-  modal.classList.remove('active');
-  overlay.classList.remove('active');
-  modal.setAttribute('aria-hidden', 'true');
+  $('orders-modal')?.classList.remove('active');
+  $('orders-overlay')?.classList.remove('active');
   document.body.classList.remove('no-scroll');
 }
 
 function renderLocalOrders() {
   const container = $('orders-list-container');
   if (!container) return;
-
   let list = [];
-  try {
-    const raw = localStorage.getItem('oraimo_orders');
-    list = raw ? JSON.parse(raw) : [];
-  } catch { list = []; }
-
+  try { list = JSON.parse(localStorage.getItem('oraimo_orders') || '[]'); }
+  catch { list = []; }
   if (!list.length) {
-    container.innerHTML = '<p class="empty-msg">Aucune commande pour le moment.<br>Vos commandes apparaîtront ici.</p>';
+    container.innerHTML = '<p class="empty-msg" style="text-align:center;padding:30px;color:#888;line-height:1.6">Aucune commande enregistrée sur cet appareil.<br>Utilisez la recherche ci-dessus avec votre référence ou téléphone.</p>';
     return;
   }
-
   container.innerHTML = list.map(o => `
     <div class="order-card">
       <div class="order-card-head">
@@ -778,16 +819,19 @@ function renderLocalOrders() {
         <span class="order-status">${o.status === 'pending' ? 'En attente' : o.status}</span>
       </div>
       <div class="order-meta">${new Date(o.date).toLocaleDateString('fr-FR')} · ${formatPrice(o.total)}</div>
-      <a class="order-link"
-         href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Bonjour, je souhaite suivre ma commande ' + o.ref)}"
-         target="_blank" rel="noopener">Suivre sur WhatsApp →</a>
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+        <button onclick="openInvoice('${o.ref}')"
+          style="background:#0A0A0A;color:white;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px">
+          🧾 Voir ma facture
+        </button>
+        <a class="order-link"
+           href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Bonjour, ma commande ' + o.ref)}"
+           target="_blank" rel="noopener">💬 WhatsApp →</a>
+      </div>
     </div>
   `).join('');
 }
 
-// =============================================
-//  INFO MODALES
-// =============================================
 window.openInfo = (key) => {
   const page = INFO_PAGES[key];
   if (!page) return;
@@ -802,30 +846,15 @@ window.openInfo = (key) => {
 };
 
 function closeInfo() {
-  const modal = $('info-modal');
-  const overlay = $('info-overlay');
-  if (!modal || !overlay) return;
-  modal.classList.remove('active');
-  overlay.classList.remove('active');
-  modal.setAttribute('aria-hidden', 'true');
+  $('info-modal')?.classList.remove('active');
+  $('info-overlay')?.classList.remove('active');
   document.body.classList.remove('no-scroll');
 }
 
-// =============================================
-//  ACCÈS ADMIN DISCRET
-// =============================================
 function initAdminAccess() {
-  // 1. Point discret dans le footer
   const trigger = $('admin-trigger');
-  if (trigger) {
-    trigger.addEventListener('click', (e) => {
-      e.preventDefault();
-      window.location.href = '/admin.html';
-    });
-  }
-
-  // 2. Raccourci clavier : Ctrl+Shift+A (Cmd+Shift+A sur Mac)
-  document.addEventListener('keydown', (e) => {
+  if (trigger) trigger.addEventListener('click', e => { e.preventDefault(); window.location.href = '/admin.html'; });
+  document.addEventListener('keydown', e => {
     const isMac = navigator.platform.toUpperCase().includes('MAC');
     const modifier = isMac ? e.metaKey : e.ctrlKey;
     if (modifier && e.shiftKey && e.key.toLowerCase() === 'a') {
@@ -836,18 +865,102 @@ function initAdminAccess() {
 }
 
 // =============================================
-//  INIT GLOBAL
+//  RECHERCHE — FIX COMPLET + FORCE VISIBILITÉ
 // =============================================
 function initSearch() {
   const input = $('search-input');
-  if (!input) return;
-  let t;
+  const sugg = $('search-suggestions');
+  if (!input || !sugg) {
+    console.warn('[search] éléments introuvables');
+    return;
+  }
+
+  // Force styles inline (bypass tout CSS conflictuel)
+  input.style.cssText += `
+    ;color:#0A0A0A !important;
+    -webkit-text-fill-color:#0A0A0A !important;
+    background-color:#FFFFFF !important;
+    opacity:1 !important;
+    visibility:visible !important;
+    caret-color:#10B981 !important;
+    font-size:15px !important;
+  `;
+
+  let debounceTimer;
+
+  function renderSuggestions() {
+    const q = searchQuery.toLowerCase();
+    if (!q) {
+      sugg.classList.remove('active');
+      sugg.innerHTML = '';
+      return;
+    }
+    const matches = ORAIMO_PRODUCTS.filter(p =>
+      (p.name || '').toLowerCase().includes(q) ||
+      (p.categoryLabel || '').toLowerCase().includes(q) ||
+      (p.tags || []).some(t => t.toLowerCase().includes(q))
+    ).slice(0, 6);
+
+    if (!matches.length) {
+      sugg.innerHTML = '<div class="suggestion-empty">Aucun produit trouvé</div>';
+    } else {
+      sugg.innerHTML = matches.map(p => `
+        <div class="suggestion-item" data-id="${p.id}">
+          <img src="${p.image}" alt="" onerror="this.src=window.FALLBACK_IMG">
+          <div>
+            <div class="sn">${p.name}</div>
+            <div class="sp">${formatPrice(p.price)}</div>
+          </div>
+        </div>
+      `).join('');
+      sugg.querySelectorAll('.suggestion-item').forEach(el => {
+        const go = (e) => {
+          if (e) { e.preventDefault(); e.stopPropagation(); }
+          const id = el.dataset.id;
+          sugg.classList.remove('active');
+          sugg.innerHTML = '';
+          input.value = '';
+          searchQuery = '';
+          renderProducts();
+          setTimeout(() => window.openProduct(id), 10);
+        };
+        el.addEventListener('pointerdown', e => e.preventDefault());
+        el.addEventListener('click', go);
+      });
+    }
+    sugg.classList.add('active');
+  }
+
   input.addEventListener('input', () => {
-    clearTimeout(t);
-    t = setTimeout(() => {
+    searchQuery = input.value.trim();
+    renderProducts();
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(renderSuggestions, 120);
+  });
+
+  input.addEventListener('focus', () => {
+    if (input.value.trim()) renderSuggestions();
+  });
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
       searchQuery = input.value.trim();
       renderProducts();
-    }, 200);
+      sugg.classList.remove('active');
+      const shop = $('shop');
+      if (shop) shop.scrollIntoView({ behavior: 'smooth' });
+    }
+    if (e.key === 'Escape') {
+      sugg.classList.remove('active');
+      input.blur();
+    }
+  });
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.search-wrapper')) {
+      sugg.classList.remove('active');
+    }
   });
 }
 
@@ -881,6 +994,41 @@ function initButtons() {
   $('btn-go-to-checkout')?.addEventListener('click', goToCheckout);
   $('btn-back-to-cart')?.addEventListener('click', backToCart);
   $('btn-checkout')?.addEventListener('click', handleCheckout);
+
+  $('btn-track')?.addEventListener('click', async () => {
+    const q = $('track-input')?.value.trim();
+    const results = $('track-results');
+    if (!results) return;
+    if (!q) { showToast('Entrez une référence ou un téléphone'); return; }
+    results.innerHTML = '<p style="text-align:center;padding:16px;color:#888">Recherche…</p>';
+    try {
+      const order = await fetchOrder(q);
+      if (!order) {
+        results.innerHTML = '<p style="text-align:center;padding:16px;color:#DC2626">Aucune commande trouvée.</p>';
+        return;
+      }
+      const ref = order.order_ref || order.ref;
+      const statusLabel = order.status === 'pending' ? 'En attente'
+                        : order.status === 'confirmed' ? 'Confirmée'
+                        : order.status === 'delivered' ? 'Livrée'
+                        : order.status === 'cancelled' ? 'Annulée' : order.status;
+      results.innerHTML = `<div class="order-card">
+        <div class="order-card-head"><span>${ref}</span><span class="order-status">${statusLabel}</span></div>
+        <div class="order-meta">${formatPrice(order.total)}</div>
+        <button onclick="openInvoice('${ref}')"
+          style="margin-top:8px;background:#10B981;color:white;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px">
+          🧾 Voir la facture
+        </button>
+      </div>`;
+    } catch (e) {
+      results.innerHTML = `<p style="text-align:center;padding:16px;color:#DC2626">Erreur : ${e.message}</p>`;
+    }
+  });
+  $('track-input')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') $('btn-track')?.click();
+  });
+  $('close-invoice')?.addEventListener('click', closeInvoice);
+  $('invoice-overlay')?.addEventListener('click', closeInvoice);
 
   $('pd-add-to-cart')?.addEventListener('click', () => {
     if (!currentProductId) return;

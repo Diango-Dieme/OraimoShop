@@ -2,201 +2,450 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Admin — Oraimo SN</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;font-family:'DM Sans',system-ui,sans-serif}
-  body{background:#F5F4F0;color:#0A0A0A;padding:16px;min-height:100vh}
-  .wrap{max-width:900px;margin:0 auto}
-  h1{font-size:22px;margin-bottom:16px}
-  .card{background:white;border-radius:14px;padding:20px;box-shadow:0 4px 16px rgba(0,0,0,.06);margin-bottom:16px}
-  input,select,button{font-size:15px;padding:12px;border-radius:10px;border:1px solid #ddd;width:100%;margin-bottom:10px;font-family:inherit}
-  button{background:#0A0A0A;color:white;border:none;font-weight:700;cursor:pointer;transition:background .15s}
-  button:hover{background:#10B981}
-  button.secondary{background:#eee;color:#0A0A0A}
-  button.secondary.active{background:#10B981;color:white}
-  .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-  .row button{width:auto;flex:1;min-width:110px;margin-bottom:0}
-  .order{border:1px solid #eee;border-radius:12px;padding:16px;margin-bottom:12px;background:white}
-  .order.pending{border-left:4px solid #F59E0B}
-  .order.confirmed{border-left:4px solid #10B981}
-  .order.delivered{border-left:4px solid #3B82F6}
-  .order.cancelled{border-left:4px solid #EF4444;opacity:.6}
-  .order-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-  .ref{font-weight:800;font-size:16px}
-  .status{font-size:11px;padding:3px 10px;border-radius:999px;background:#f3f4f6;text-transform:uppercase;font-weight:700}
-  .meta{font-size:13px;color:#555;margin-bottom:4px}
-  .items{font-size:13px;background:#fafafa;padding:10px;border-radius:8px;margin:8px 0;line-height:1.6}
-  .actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-  .actions a,.actions button{padding:8px 14px;font-size:12px;border-radius:8px;width:auto;text-decoration:none;display:inline-block;margin:0}
-  .wa{background:#25D366;color:white;font-weight:700}
-  .hidden{display:none}
-  .badge{display:inline-block;padding:2px 8px;background:#10B981;color:white;border-radius:999px;font-size:11px;margin-left:8px;vertical-align:middle}
-  #toast-a{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0A0A0A;color:white;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9999}
-  #toast-a.active{opacity:1}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,'DM Sans',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+  body{background:#F5F4F0;color:#0A0A0A;min-height:100vh;overflow-x:hidden}
+
+  /* ===== LOGIN ===== */
+  #login-screen{
+    min-height:100vh;display:none;align-items:center;justify-content:center;padding:24px;
+    background:linear-gradient(160deg,#F5F4F0 0%,#e8f5ec 100%);
+  }
+  #login-screen.show{display:flex}
+  .login-card{background:white;border-radius:24px;padding:40px 32px;max-width:420px;width:100%;
+    box-shadow:0 20px 60px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.04)}
+  .login-card h1{font-size:22px;margin-bottom:6px;font-weight:800}
+  .login-card .sub{color:#666;font-size:13px;margin-bottom:26px;line-height:1.5}
+  .field-group{margin-bottom:16px}
+  .field-group label{display:block;font-size:11px;font-weight:700;color:#555;margin-bottom:6px;
+    text-transform:uppercase;letter-spacing:.06em}
+  input{width:100%;font-size:16px;padding:14px 16px;border-radius:12px;border:1.5px solid #e5e5e5;
+    font-family:inherit;background:#fafafa;transition:all .2s;color:#0A0A0A;
+    -webkit-text-fill-color:#0A0A0A}
+  input:focus{outline:none;border-color:#10B981;background:white;box-shadow:0 0 0 4px rgba(16,185,129,.12)}
+  .btn-primary{background:#0A0A0A;color:white;width:100%;font-size:15px;padding:15px;
+    border-radius:12px;border:none;font-weight:700;cursor:pointer;transition:all .2s}
+  .btn-primary:hover{background:#10B981}
+  .btn-primary:active{transform:scale(.98)}
+  .btn-primary:disabled{opacity:.6;cursor:not-allowed}
+  .login-error{color:#EF4444;font-size:13px;margin-top:12px;text-align:center;min-height:18px}
+  .login-hint{font-size:11px;color:#999;text-align:center;margin-top:20px;line-height:1.5}
+
+  /* ===== DASHBOARD ===== */
+  #dashboard{max-width:1000px;margin:0 auto;padding:16px;padding-bottom:100px;display:none}
+  #dashboard.show{display:block}
+  .stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+  .stat-card{background:white;border-radius:14px;padding:14px 10px;text-align:center;
+    box-shadow:0 2px 8px rgba(0,0,0,.04);cursor:pointer;transition:all .2s;border:2px solid transparent}
+  .stat-card:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.08)}
+  .stat-card.active{border-color:#10B981;background:#f0fdf4}
+  .stat-num{font-size:24px;font-weight:800;line-height:1}
+  .stat-label{font-size:10px;color:#666;margin-top:4px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+  .stat-card.pending .stat-num{color:#F59E0B}
+  .stat-card.confirmed .stat-num{color:#10B981}
+  .stat-card.delivered .stat-num{color:#3B82F6}
+
+  .toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;
+    background:white;padding:12px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .toolbar input{flex:1;min-width:180px;padding:10px 14px;font-size:14px;border-radius:10px}
+  .btn-logout{background:#f3f4f6;color:#0A0A0A;padding:10px 16px;font-size:14px;border:none;
+    border-radius:10px;font-weight:700;cursor:pointer;transition:all .2s}
+  .btn-logout:hover{background:#fee2e2;color:#DC2626}
+  .refresh-info{font-size:11px;color:#999;text-align:center;margin-bottom:12px}
+
+  .order-list{display:flex;flex-direction:column;gap:12px}
+  .order-card{background:white;border-radius:16px;overflow:hidden;
+    box-shadow:0 2px 8px rgba(0,0,0,.05);transition:box-shadow .25s;border-left:4px solid #F59E0B}
+  .order-card.confirmed{border-left-color:#10B981}
+  .order-card.delivered{border-left-color:#3B82F6}
+  .order-card.cancelled{border-left-color:#EF4444;opacity:.65}
+  .order-head{padding:16px;cursor:pointer;display:flex;justify-content:space-between;
+    align-items:center;gap:12px;user-select:none;transition:background .15s}
+  .order-head:hover{background:#fafafa}
+  .order-summary{flex:1;min-width:0}
+  .order-ref{font-weight:800;font-size:17px;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+  .order-client{font-size:13px;color:#555;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .order-total{font-weight:700;font-size:14px;margin-top:3px}
+  .status-badge{font-size:10px;padding:4px 10px;border-radius:999px;background:#f3f4f6;
+    text-transform:uppercase;font-weight:800;letter-spacing:.05em;white-space:nowrap}
+  .status-pending{background:#FEF3C7;color:#92400E}
+  .status-confirmed{background:#D1FAE5;color:#065F46}
+  .status-delivered{background:#DBEAFE;color:#1E40AF}
+  .status-cancelled{background:#FEE2E2;color:#991B1B}
+  .chevron{transition:transform .3s;color:#999;flex-shrink:0}
+  .order-card.expanded .chevron{transform:rotate(180deg)}
+  .order-details{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .order-card.expanded .order-details{max-height:1500px}
+  .order-body{padding:16px;border-top:1px solid #f0f0f0}
+
+  .timeline{display:flex;justify-content:space-between;position:relative;margin:8px 0 24px;padding:0 8px}
+  .timeline::before{content:'';position:absolute;top:13px;left:20px;right:20px;height:2px;background:#e5e5e5;z-index:0}
+  .timeline-progress{position:absolute;top:13px;left:20px;height:2px;background:#10B981;z-index:0;
+    transition:width .6s ease;border-radius:2px}
+  .tl-step{display:flex;flex-direction:column;align-items:center;gap:8px;z-index:1;flex:1}
+  .tl-dot{width:28px;height:28px;border-radius:50%;background:#e5e5e5;display:flex;
+    align-items:center;justify-content:center;font-size:13px;color:#999;
+    transition:all .3s;border:2px solid white}
+  .tl-step.done .tl-dot{background:#10B981;color:white;box-shadow:0 0 0 2px #D1FAE5}
+  .tl-step.current .tl-dot{animation:pulse-dot 1.5s infinite}
+  @keyframes pulse-dot{0%,100%{box-shadow:0 0 0 2px #D1FAE5}50%{box-shadow:0 0 0 6px rgba(16,185,129,.25)}}
+  .tl-label{font-size:10px;font-weight:700;color:#999;text-align:center;text-transform:uppercase;letter-spacing:.04em}
+  .tl-step.done .tl-label,.tl-step.current .tl-label{color:#0A0A0A}
+
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;font-size:13px}
+  .info-item{display:flex;flex-direction:column;gap:2px}
+  .info-label{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+  .info-value{font-weight:600}
+  .items-list{background:#fafafa;border-radius:10px;padding:12px;margin-bottom:16px;font-size:13px;line-height:1.9}
+
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .actions button,.actions a{padding:10px 16px;font-size:13px;border-radius:10px;font-weight:700;
+    text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:all .15s;
+    border:none;cursor:pointer;font-family:inherit}
+  .actions button:active,.actions a:active{transform:scale(.96)}
+  .btn-wa{background:#25D366;color:white}
+  .btn-confirm{background:#10B981;color:white}
+  .btn-deliver{background:#3B82F6;color:white}
+  .btn-cancel{background:#f3f4f6;color:#DC2626}
+  .btn-copy{background:#f3f4f6;color:#0A0A0A}
+
+  .empty-state{text-align:center;padding:60px 20px;background:white;border-radius:16px;color:#999;font-size:14px}
+  .empty-state .icon{font-size:48px;margin-bottom:12px;opacity:.5}
+
+  #toast-a{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);
+    background:#0A0A0A;color:white;padding:12px 24px;border-radius:999px;font-size:14px;font-weight:600;
+    opacity:0;transition:all .35s cubic-bezier(.4,0,.2,1);pointer-events:none;z-index:9999;
+    box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  #toast-a.active{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:600px){
+    .stats-bar{grid-template-columns:repeat(2,1fr)}
+    .info-grid{grid-template-columns:1fr}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <!-- Login -->
-  <div id="login" class="card">
-    <h1>🔐 Connexion Admin</h1>
-    <input id="email" type="email" placeholder="Email admin" autocomplete="email">
-    <input id="password" type="password" placeholder="Mot de passe" autocomplete="current-password">
-    <button onclick="login()">Se connecter</button>
-    <div id="login-error" style="color:#EF4444;font-size:13px;margin-top:8px;"></div>
-  </div>
 
-  <!-- Dashboard -->
-  <div id="dash" class="hidden">
-    <div class="card">
-      <h1>📦 Commandes <span id="count" class="badge">0</span></h1>
-      <div class="row">
-        <button class="secondary active" data-filter="pending"   onclick="loadOrders('pending', this)">En attente</button>
-        <button class="secondary"        data-filter="confirmed" onclick="loadOrders('confirmed', this)">Confirmées</button>
-        <button class="secondary"        data-filter="delivered" onclick="loadOrders('delivered', this)">Livrées</button>
-        <button class="secondary"        data-filter="all"       onclick="loadOrders('all', this)">Toutes</button>
-        <button class="secondary"        onclick="logout()">Déconnexion</button>
-      </div>
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <h1>🔐 Espace Admin</h1>
+    <p class="sub">Entrez votre mot de passe pour gérer les commandes. Le mot de passe est défini dans votre base Supabase (fonction <code>admin_get_orders</code>).</p>
+    <div class="field-group">
+      <label for="admin-pass">Mot de passe</label>
+      <input id="admin-pass" type="password" placeholder="••••••••" autocomplete="current-password">
     </div>
-    <div id="orders"></div>
+    <button class="btn-primary" id="login-btn">Entrer</button>
+    <div class="login-error" id="login-error"></div>
+    <p class="login-hint">Session conservée 24h sur cet appareil.</p>
   </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <div class="stats-bar">
+    <div class="stat-card pending active" data-filter="pending" onclick="loadOrders('pending', this)">
+      <div class="stat-num" id="count-pending">0</div><div class="stat-label">En attente</div>
+    </div>
+    <div class="stat-card confirmed" data-filter="confirmed" onclick="loadOrders('confirmed', this)">
+      <div class="stat-num" id="count-confirmed">0</div><div class="stat-label">Confirmées</div>
+    </div>
+    <div class="stat-card delivered" data-filter="delivered" onclick="loadOrders('delivered', this)">
+      <div class="stat-num" id="count-delivered">0</div><div class="stat-label">Livrées</div>
+    </div>
+    <div class="stat-card all" data-filter="all" onclick="loadOrders('all', this)">
+      <div class="stat-num" id="count-all">0</div><div class="stat-label">Toutes</div>
+    </div>
+  </div>
+  <div class="toolbar">
+    <input type="search" id="admin-search" placeholder="🔍 Référence, nom ou téléphone…" oninput="renderOrders()">
+    <button class="btn-logout" onclick="logout()">Déconnexion</button>
+  </div>
+  <div class="refresh-info" id="refresh-info"></div>
+  <div id="orders" class="order-list"></div>
 </div>
 
 <div id="toast-a"></div>
 
-<script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
-const SUPABASE_URL      = "https://hlhucdxjzsmwzpqinkmn.supabase.co";
+<script>
+const SUPABASE_URL = "https://hlhucdxjzsmwzpqinkmn.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_n9CAnwKgZ4kfzPN31iTF_g_NpOVzoEQ";
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const SESSION_KEY = 'oraimo_admin_pass';
+const SESSION_TIME_KEY = 'oraimo_admin_time';
+const SESSION_DURATION = 24 * 60 * 60 * 1000; // 24h
 
-let activeFilter = "pending";
-let realtimeChannel = null;
+let adminPassword = null;
+let activeFilter = 'pending';
+let allOrders = [];
+let refreshTimer = null;
 
-function toast(msg) {
+function toast(msg){
   const t = document.getElementById('toast-a');
-  t.textContent = msg;
-  t.classList.add('active');
-  setTimeout(() => t.classList.remove('active'), 2200);
+  t.textContent = msg; t.classList.add('active');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('active'), 2400);
 }
 
-window.login = async () => {
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
-  const errEl = document.getElementById('login-error');
-  errEl.textContent = '';
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) { errEl.textContent = error.message; return; }
-  showDash();
-};
+/* ---- Login ---- */
+function showLogin(){
+  document.getElementById('login-screen').classList.add('show');
+  document.getElementById('dashboard').classList.remove('show');
+  setTimeout(() => document.getElementById('admin-pass').focus(), 100);
+}
 
-window.logout = async () => {
-  await supabase.auth.signOut();
+function showDashboard(){
+  document.getElementById('login-screen').classList.remove('show');
+  document.getElementById('dashboard').classList.add('show');
+  startAutoRefresh();
+}
+
+async function tryPassword(pwd){
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/admin_get_orders`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_password: pwd, p_status: 'all' })
+  });
+  if (!res.ok) {
+    const txt = await res.text();
+    if (txt.includes('Unauthorized') || res.status === 401 || res.status === 403) {
+      throw new Error('UNAUTHORIZED');
+    }
+    throw new Error('Erreur serveur : ' + txt.slice(0, 100));
+  }
+  return await res.json();
+}
+
+document.getElementById('login-btn').addEventListener('click', async () => {
+  const pwd = document.getElementById('admin-pass').value;
+  const errEl = document.getElementById('login-error');
+  const btn = document.getElementById('login-btn');
+  errEl.textContent = '';
+  if (!pwd) { errEl.textContent = 'Entrez un mot de passe'; return; }
+  btn.disabled = true; btn.textContent = 'Vérification…';
+  try {
+    await tryPassword(pwd);
+    adminPassword = pwd;
+    localStorage.setItem(SESSION_KEY, pwd);
+    localStorage.setItem(SESSION_TIME_KEY, Date.now().toString());
+    showDashboard();
+    loadOrders('pending');
+  } catch (e) {
+    if (e.message === 'UNAUTHORIZED') {
+      errEl.textContent = 'Mot de passe incorrect';
+    } else {
+      errEl.textContent = e.message;
+    }
+  } finally {
+    btn.disabled = false; btn.textContent = 'Entrer';
+  }
+});
+
+document.getElementById('admin-pass').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('login-btn').click();
+});
+
+window.logout = () => {
+  localStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(SESSION_TIME_KEY);
+  adminPassword = null;
+  if (refreshTimer) clearInterval(refreshTimer);
   location.reload();
 };
 
-async function showDash() {
-  const { data } = await supabase.auth.getSession();
-  if (!data.session) return;
-  document.getElementById('login').classList.add('hidden');
-  document.getElementById('dash').classList.remove('hidden');
-
-  loadOrders('pending');
-
-  if (realtimeChannel) supabase.removeChannel(realtimeChannel);
-  realtimeChannel = supabase.channel('orders-rt')
-    .on('postgres_changes',
-      { event: 'INSERT', schema: 'public', table: 'orders' },
-      (payload) => {
-        toast("🔔 Nouvelle commande : " + (payload.new?.order_ref || ''));
-        loadOrders(activeFilter);
-      })
-    .subscribe();
+/* ---- Fetch orders via RPC ---- */
+async function fetchOrders(filter){
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/admin_get_orders`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_password: adminPassword, p_status: filter })
+  });
+  if (!res.ok) {
+    const txt = await res.text();
+    if (txt.includes('Unauthorized') || res.status === 401 || res.status === 403) {
+      throw new Error('UNAUTHORIZED');
+    }
+    throw new Error(txt.slice(0, 100));
+  }
+  return await res.json();
 }
 
-window.loadOrders = async (filter = "pending", btnEl = null) => {
+async function updateStatusRPC(id, status){
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/admin_update_status`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_password: adminPassword, p_order_id: id, p_status: status })
+  });
+  if (!res.ok) {
+    const txt = await res.text();
+    if (txt.includes('Unauthorized') || res.status === 401 || res.status === 403) {
+      throw new Error('UNAUTHORIZED');
+    }
+    throw new Error(txt.slice(0, 100));
+  }
+  return true;
+}
+
+window.loadOrders = async (filter, el) => {
   activeFilter = filter;
-
-  // Met à jour le bouton actif
-  document.querySelectorAll('.row button[data-filter]').forEach(b => b.classList.remove('active'));
-  if (btnEl) btnEl.classList.add('active');
-  else {
-    const match = document.querySelector(`.row button[data-filter="${filter}"]`);
-    if (match) match.classList.add('active');
+  document.querySelectorAll('.stat-card').forEach(c => c.classList.remove('active'));
+  (el || document.querySelector(`.stat-card[data-filter="${filter}"]`))?.classList.add('active');
+  try {
+    allOrders = await fetchOrders(filter);
+    renderOrders();
+    refreshCounts();
+    document.getElementById('refresh-info').textContent =
+      'Mis à jour à ' + new Date().toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  } catch (e) {
+    if (e.message === 'UNAUTHORIZED') {
+      localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(SESSION_TIME_KEY);
+      showLogin();
+    } else {
+      document.getElementById('orders').innerHTML = `<div class="empty-state">Erreur : ${e.message}</div>`;
+    }
   }
-
-  let q = supabase.from('orders').select('*')
-    .order('created_at', { ascending: false })
-    .limit(200);
-  if (filter !== 'all') q = q.eq('status', filter);
-
-  const { data, error } = await q;
-  const el = document.getElementById('orders');
-  if (error) {
-    el.innerHTML = `<div class="card">Erreur : ${error.message}</div>`;
-    return;
-  }
-  document.getElementById('count').textContent = data.length;
-
-  if (!data.length) {
-    el.innerHTML = `<div class="card">Aucune commande.</div>`;
-    return;
-  }
-  el.innerHTML = data.map(renderOrder).join('');
 };
 
-function renderOrder(o) {
-  const date = new Date(o.created_at).toLocaleString('fr-FR');
-  const itemsHtml = (o.items || []).map(i =>
-    `• ${i.name}${i.variant ? ' — ' + i.variant : ''} ×${i.qty} — ${(i.price * i.qty).toLocaleString('fr-FR')} F`
-  ).join('<br>');
+async function refreshCounts(){
+  try {
+    const all = await fetchOrders('all');
+    const c = { pending:0, confirmed:0, delivered:0, all: all.length };
+    all.forEach(o => { if (c[o.status] !== undefined) c[o.status]++; });
+    document.getElementById('count-pending').textContent = c.pending;
+    document.getElementById('count-confirmed').textContent = c.confirmed;
+    document.getElementById('count-delivered').textContent = c.delivered;
+    document.getElementById('count-all').textContent = c.all;
+  } catch {}
+}
 
-  const phone = (o.client_phone || '').replace(/\D/g, '');
-  const intl = phone.startsWith('221') ? phone : '221' + phone.replace(/^0/, '');
-  const waMsg = encodeURIComponent(
-    `Bonjour ${o.client_name},\n\n` +
-    `Votre commande *${o.order_ref}* est confirmée ✅\n` +
-    `Total : *${Number(o.total).toLocaleString('fr-FR')} FCFA*\n` +
-    `Paiement : ${o.payment_method}\n` +
-    (o.delivery_zone === 'retrait'
-      ? 'Retrait sur place.'
-      : 'Livraison : ' + o.delivery_zone + ' — ' + (o.delivery_address || ''))
+window.renderOrders = () => {
+  const s = (document.getElementById('admin-search').value||'').toLowerCase().trim();
+  let list = allOrders;
+  if (s) list = list.filter(o =>
+    (o.order_ref||'').toLowerCase().includes(s) ||
+    (o.client_name||'').toLowerCase().includes(s) ||
+    (o.client_phone||'').replace(/\s/g,'').includes(s.replace(/\s/g,''))
   );
-  const waLink = `https://wa.me/${intl}?text=${waMsg}`;
+  const el = document.getElementById('orders');
+  if (!list.length) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">📭</div>Aucune commande${s?' pour cette recherche':''}</div>`;
+    return;
+  }
+  el.innerHTML = list.map(renderCard).join('');
+};
 
-  return `<div class="order ${o.status}">
-    <div class="order-head">
-      <span class="ref">${o.order_ref}</span>
-      <span class="status">${o.status}</span>
+function renderCard(o){
+  const date = new Date(o.created_at).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+  const itemsHtml = (o.items||[]).map(i => `• ${i.name}${i.variant?' — '+i.variant:''} ×${i.qty} — ${(i.price*i.qty).toLocaleString('fr-FR')} F`).join('<br>');
+  const phone = (o.client_phone||'').replace(/\D/g,'');
+  const intl = phone.startsWith('221') ? phone : '221'+phone.replace(/^0/,'');
+  const waMsg = encodeURIComponent(`Bonjour ${o.client_name},\n\nVotre commande *${o.order_ref}* est confirmée ✅\nTotal : *${Number(o.total).toLocaleString('fr-FR')} FCFA*\nPaiement : ${o.payment_method}\n`+(o.delivery_zone==='retrait'?'Retrait sur place.':'Livraison : '+o.delivery_zone+' — '+(o.delivery_address||'')));
+  const waLink = `https://wa.me/${intl}?text=${waMsg}`;
+  const steps = [{k:'pending',l:'Reçue',i:'📥'},{k:'confirmed',l:'Confirmée',i:'✅'},{k:'delivered',l:'Livrée',i:'📦'}];
+  const idx = {pending:0,confirmed:1,delivered:2,cancelled:-1}[o.status] ?? 0;
+  const cancelled = o.status === 'cancelled';
+  const timelineHtml = steps.map((st,i) => {
+    let cls = '';
+    if(!cancelled){
+      if(i < idx) cls = 'done';
+      else if(i === idx) cls = 'done current';
+    }
+    return `<div class="tl-step ${cls}"><div class="tl-dot">${cls?'✓':st.i}</div><div class="tl-label">${st.l}</div></div>`;
+  }).join('');
+  const pct = cancelled ? 0 : (idx/(steps.length-1))*100;
+  return `<div class="order-card ${o.status}" data-id="${o.id}">
+    <div class="order-head" onclick="toggleCard('${o.id}')">
+      <div class="order-summary">
+        <div class="order-ref">${o.order_ref}
+          <button class="btn-copy" style="padding:3px 8px;font-size:10px" onclick="event.stopPropagation();copyRef('${o.order_ref}')">📋</button>
+        </div>
+        <div class="order-client">${o.client_name} · ${o.client_phone}</div>
+        <div class="order-total">${Number(o.total).toLocaleString('fr-FR')} FCFA</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+        <span class="status-badge status-${o.status}">${o.status}</span>
+        <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
     </div>
-    <div class="meta"><strong>${o.client_name}</strong> · ${o.client_phone}</div>
-    <div class="meta">${o.delivery_address || '—'} · ${o.delivery_zone}</div>
-    <div class="meta">${date} · Contact : ${o.contact_pref} · Paiement : ${o.payment_method}</div>
-    <div class="items">${itemsHtml}</div>
-    <div class="meta"><strong>Total : ${Number(o.total).toLocaleString('fr-FR')} FCFA</strong>
-      (dont livraison ${Number(o.delivery_fee).toLocaleString('fr-FR')} F)</div>
-    <div class="actions">
-      <a href="${waLink}" target="_blank" class="wa">💬 WhatsApp client</a>
-      ${o.status === 'pending'   ? `<button onclick="updateStatus('${o.id}','confirmed')" style="background:#10B981;color:white">✅ Confirmer</button>` : ''}
-      ${o.status === 'confirmed' ? `<button onclick="updateStatus('${o.id}','delivered')" style="background:#3B82F6;color:white">📦 Livré</button>` : ''}
-      ${o.status !== 'cancelled' ? `<button onclick="updateStatus('${o.id}','cancelled')" style="background:#EF4444;color:white">✕ Annuler</button>` : ''}
-    </div>
+    <div class="order-details"><div class="order-body">
+      <div class="timeline"><div class="timeline-progress" style="width:calc(${pct}% - 24px)"></div>${timelineHtml}</div>
+      <div class="info-grid">
+        <div class="info-item"><span class="info-label">Date</span><span class="info-value">${date}</span></div>
+        <div class="info-item"><span class="info-label">Paiement</span><span class="info-value">${o.payment_method}</span></div>
+        <div class="info-item"><span class="info-label">Contact</span><span class="info-value">${o.contact_pref||'—'}</span></div>
+        <div class="info-item"><span class="info-label">Zone</span><span class="info-value">${o.delivery_zone||'—'}</span></div>
+        <div class="info-item" style="grid-column:1/-1"><span class="info-label">Adresse</span><span class="info-value">${o.delivery_address||'—'}</span></div>
+      </div>
+      <div class="items-list">${itemsHtml||'—'}</div>
+      <div style="font-size:13px;margin-bottom:14px">
+        Sous-total : ${Number(o.subtotal||0).toLocaleString('fr-FR')} F ·
+        Livraison : ${Number(o.delivery_fee||0).toLocaleString('fr-FR')} F ·
+        <strong>Total : ${Number(o.total).toLocaleString('fr-FR')} F</strong>
+      </div>
+      <div class="actions">
+        <a href="${waLink}" target="_blank" class="btn-wa">💬 WhatsApp</a>
+        <button class="btn-copy" onclick="copyRef('${o.order_ref}')">📋 Copier réf.</button>
+        ${o.status==='pending' ? `<button class="btn-confirm" onclick="updateStatus('${o.id}','confirmed')">✅ Confirmer</button>` : ''}
+        ${o.status==='confirmed' ? `<button class="btn-deliver" onclick="updateStatus('${o.id}','delivered')">📦 Marquer livrée</button>` : ''}
+        ${o.status!=='cancelled' && o.status!=='delivered' ? `<button class="btn-cancel" onclick="updateStatus('${o.id}','cancelled')">✕ Annuler</button>` : ''}
+      </div>
+    </div></div>
   </div>`;
 }
 
-window.updateStatus = async (id, status) => {
-  const { error } = await supabase.from('orders').update({ status }).eq('id', id);
-  if (error) { toast("Erreur : " + error.message); return; }
-  toast("Statut mis à jour → " + status);
-  loadOrders(activeFilter);
+window.toggleCard = id => document.querySelector(`.order-card[data-id="${id}"]`)?.classList.toggle('expanded');
+
+window.copyRef = async ref => {
+  try { await navigator.clipboard.writeText(ref); toast("📋 Référence copiée : " + ref); }
+  catch { toast("Copie impossible : " + ref); }
 };
 
-// Au chargement : session existante ?
-(async () => {
-  const { data } = await supabase.auth.getSession();
-  if (data.session) showDash();
+window.updateStatus = async (id, status) => {
+  try {
+    await updateStatusRPC(id, status);
+    toast("✅ Statut → " + status);
+    loadOrders(activeFilter);
+  } catch (e) {
+    if (e.message === 'UNAUTHORIZED') {
+      localStorage.removeItem(SESSION_KEY);
+      showLogin();
+    } else {
+      toast("Erreur : " + e.message);
+    }
+  }
+};
+
+function startAutoRefresh(){
+  if (refreshTimer) clearInterval(refreshTimer);
+  refreshTimer = setInterval(() => {
+    if (document.visibilityState === 'visible' && adminPassword) {
+      loadOrders(activeFilter);
+    }
+  }, 20000);
+}
+
+/* ---- Restore session ---- */
+(async function init(){
+  const saved = localStorage.getItem(SESSION_KEY);
+  const savedTime = parseInt(localStorage.getItem(SESSION_TIME_KEY) || '0');
+  if (!saved || Date.now() - savedTime > SESSION_DURATION) {
+    localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(SESSION_TIME_KEY);
+    showLogin();
+    return;
+  }
+  adminPassword = saved;
+  try {
+    await tryPassword(adminPassword);
+    showDashboard();
+    loadOrders('pending');
+  } catch {
+    localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(SESSION_TIME_KEY);
+    adminPassword = null;
+    showLogin();
+  }
 })();
 </script>
 </body>
