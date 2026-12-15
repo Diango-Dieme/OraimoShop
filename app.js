@@ -1,5 +1,13 @@
 // =============================================
-//  DIANGO TECH — Logique (v13 — Rebrand + Polling facture)
+//  DIANGO TECH — Logique (v14 — Correctifs P0)
+//  Changelog v14 :
+//   - Recherche insensible aux accents + descriptions
+//   - alert() → toast, plus de reload au close panier
+//   - Scroll catalogue restauré au retour
+//   - Frais de livraison visibles dès le panier
+//   - Points carrousel masqués si 1 image
+//   - Vouvoiement cohérent
+//   - Retrait de l'allégation « N°1 en Afrique »
 // =============================================
 
 const WHATSAPP_NUMBER = "221776853433";
@@ -28,7 +36,7 @@ const AD_CARDS = [
   { src: "pub oraimo (3).jpg",         title: "Confort absolu.",      sub: "Écouteurs tour de cou.",           alt: "Neckband" },
   { src: "pub oraimo (4).jpg",         title: "Intelligent. Élégant.",sub: "La nouvelle génération.",          alt: "Watch Connect" },
   { src: "pub oraimo (5).jpg",         title: "Design remarquable.",  sub: "Montre connectée.",                alt: "Watch Design" },
-  { src: "pub affiche (2).jpg",        title: "N°1 en Afrique.",      sub: "La marque de confiance.",          alt: "N1" },
+  { src: "pub affiche (2).jpg",        title: "Gamme oraimo.",        sub: "Authentique et garantie.",         alt: "oraimo" },
   { src: "pub deco  (1).jpg",          title: "AirPods Style.",       sub: "Une qualité audio pure.",          alt: "Airpods" },
   { src: "pub deco  (2).jpg",          title: "Casque Premium.",      sub: "Un son immersif.",                 alt: "Casque" },
   { src: "pub deco  (3).jpg",          title: "82h d'autonomie.",     sub: "Le casque BoomPop Pro.",           alt: "BoomPop" }
@@ -89,10 +97,17 @@ let heroSlideIndex = 0;
 let heroTimer = null;
 let toastTimer = null;
 let invoicePollTimer = null;
+let catalogScrollY = 0;               // ← NOUVEAU : mémorise la position du catalogue
+let originalCartStep1HTML = null;     // ← NOUVEAU : sauvegarde le HTML d'origine du panier
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const formatPrice = n => Number(n || 0).toLocaleString('fr-FR') + ' FCFA';
 const $ = id => document.getElementById(id);
+
+// ← NOUVEAU : normalisation pour recherche insensible aux accents
+const normalize = s => String(s ?? '')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase().trim();
 
 try {
   const rawCart = localStorage.getItem('oraimo_cart');
@@ -194,15 +209,17 @@ window.filterCategory = (cat) => {
   }, 50);
 };
 
+// ← CORRIGÉ : normalisation accents + recherche dans descriptions
 function getFilteredProducts() {
   let list = [...ORAIMO_PRODUCTS];
   if (currentCategory !== 'all') list = list.filter(p => p.category === currentCategory);
   if (searchQuery) {
-    const q = searchQuery.toLowerCase();
+    const q = normalize(searchQuery);
     list = list.filter(p =>
-      (p.name || '').toLowerCase().includes(q) ||
-      (p.categoryLabel || '').toLowerCase().includes(q) ||
-      (p.tags || []).some(t => t.toLowerCase().includes(q))
+      normalize(p.name).includes(q) ||
+      normalize(p.categoryLabel).includes(q) ||
+      normalize(p.description).includes(q) ||
+      (p.tags || []).some(t => normalize(t).includes(q))
     );
   }
   if (currentPriceFilter !== 'all') {
@@ -263,6 +280,12 @@ function showProductView(id) {
   const p = ORAIMO_PRODUCTS.find(x => x.id === id);
   if (!p) { window.location.hash = ''; return; }
 
+  // ← NOUVEAU : mémorise la position AVANT de cacher le catalogue
+  const catalogEl = $('catalog-view');
+  if (catalogEl && catalogEl.style.display !== 'none') {
+    catalogScrollY = window.scrollY;
+  }
+
   $('catalog-view').style.display = 'none';
   $('product-view').style.display = 'block';
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -273,12 +296,14 @@ function showProductView(id) {
     `<img src="${img}" alt="${p.name}" class="gallery-img" onerror="this.src=window.FALLBACK_IMG">`
   ).join('');
 
+  // ← CORRIGÉ : masque les points si une seule image
   const dots = $('gallery-dots');
-  dots.innerHTML = images.map((_, i) =>
-    `<span class="g-dot ${i === 0 ? 'active' : ''}" data-idx="${i}"></span>`
-  ).join('');
+  dots.innerHTML = images.length > 1
+    ? images.map((_, i) => `<span class="g-dot ${i === 0 ? 'active' : ''}" data-idx="${i}"></span>`).join('')
+    : '';
 
   scroll.onscroll = () => {
+    if (images.length < 2) return;
     const idx = Math.round(scroll.scrollLeft / scroll.clientWidth);
     dots.querySelectorAll('.g-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
   };
@@ -353,11 +378,18 @@ function showProductView(id) {
   }
 }
 
+// ← CORRIGÉ : restaure le scroll au retour catalogue
 function hideProductView() {
   const pv = $('product-view');
   const cv = $('catalog-view');
+  const wasShowingProduct = pv && pv.style.display !== 'none';
   if (pv) pv.style.display = 'none';
   if (cv) cv.style.display = 'block';
+  if (wasShowingProduct && catalogScrollY > 0) {
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: catalogScrollY, behavior: 'instant' });
+    });
+  }
 }
 
 function handleRoute() {
@@ -398,6 +430,7 @@ function cartSubtotal() {
   }, 0);
 }
 
+// ← CORRIGÉ : frais de livraison visibles dès le panier
 function updateCartUI() {
   cart = cart.filter(i => ORAIMO_PRODUCTS.some(p => p.id === i.id));
   const count = cart.reduce((s, i) => s + i.qty, 0);
@@ -433,6 +466,33 @@ function updateCartUI() {
   const sub = cartSubtotal();
   const totalEl = $('cart-total-price');
   if (totalEl) totalEl.textContent = formatPrice(sub);
+
+  // ← NOUVEAU : aperçu frais de livraison dès le panier
+  if (totalEl && totalEl.parentElement) {
+    let feeEl = $('cart-delivery-fee');
+    if (!feeEl) {
+      feeEl = document.createElement('div');
+      feeEl.id = 'cart-delivery-fee';
+      feeEl.style.cssText = 'margin-top:10px;padding-top:10px;border-top:1px solid #eee;font-size:14px;color:#555';
+      totalEl.insertAdjacentElement('afterend', feeEl);
+    }
+    if (cart.length) {
+      const zone = $('delivery-zone')?.value || 'dakar';
+      const fee = DELIVERY_FEES[zone] ?? 0;
+      feeEl.innerHTML = `
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+          <span>Livraison (${DELIVERY_LABELS[zone] || zone})</span>
+          <span>${formatPrice(fee)}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-weight:700;color:#0A0A0A;font-size:15px">
+          <span>Total estimé</span>
+          <span>${formatPrice(sub + fee)}</span>
+        </div>`;
+    } else {
+      feeEl.innerHTML = '';
+    }
+  }
+
   const checkoutBtn = $('btn-go-to-checkout');
   if (checkoutBtn) checkoutBtn.disabled = !cart.length;
   const mobileTotal = $('mobile-bar-total');
@@ -452,6 +512,7 @@ function openCart() {
   backToCart();
 }
 
+// ← CORRIGÉ : plus de location.reload(), restauration propre du panier
 function closeCart() {
   const drawer = $('cart-drawer');
   const overlay = $('cart-overlay');
@@ -460,10 +521,21 @@ function closeCart() {
   overlay.classList.remove('active');
   drawer.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('no-scroll');
+
   const step1 = $('cart-step-1');
   if (step1 && step1.dataset.success === '1') {
     delete step1.dataset.success;
-    location.reload();
+    // Restaure le HTML d'origine du panier
+    if (originalCartStep1HTML) {
+      step1.innerHTML = originalCartStep1HTML;
+      // Ré-attache le listener du bouton checkout (perdu au remplacement HTML)
+      $('btn-go-to-checkout')?.addEventListener('click', goToCheckout);
+      // Re-rend le contenu (panier vide maintenant)
+      updateCartUI();
+    }
+    backToCart();
+    const titleEl = $('cart-step-title');
+    if (titleEl) titleEl.textContent = 'Votre sélection';
   }
 }
 
@@ -547,6 +619,7 @@ async function placeOrderToSupabase({ name, phone, zone, address, contact, payme
   return Object.assign({}, json, { subtotal, delivery_fee });
 }
 
+// ← CORRIGÉ : vouvoiement cohérent
 function showOrderSuccess(order) {
   $('cart-step-2').style.display = 'none';
   const step1 = $('cart-step-1');
@@ -556,7 +629,7 @@ function showOrderSuccess(order) {
     <div style="text-align:center;padding:32px 16px;overflow-y:auto;">
       <div style="font-size:64px;margin-bottom:12px;">✅</div>
       <h2 style="font-size:24px;margin-bottom:8px;font-weight:800;">Commande enregistrée</h2>
-      <p style="color:#555;margin-bottom:24px;line-height:1.5;">Ta commande a bien été transmise.<br>Notre équipe te contacte sous peu.</p>
+      <p style="color:#555;margin-bottom:24px;line-height:1.5;">Votre commande a bien été transmise.<br>Notre équipe vous contacte sous peu.</p>
       <div style="background:#F5F4F0;padding:16px 24px;border-radius:12px;display:inline-block;margin-bottom:20px;">
         <div style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;">Référence</div>
         <div style="font-size:24px;font-weight:800;letter-spacing:.05em;">${order.order_ref}</div>
@@ -628,8 +701,9 @@ async function handleCheckout() {
     updateCartUI();
     showOrderSuccess(order);
   } catch (err) {
+    // ← CORRIGÉ : plus de alert(), toast à la place
     console.error(err);
-    alert("Impossible d'enregistrer la commande. Réessaie ou contacte-nous sur WhatsApp.\n\n" + err.message);
+    showToast("⚠️ Enregistrement impossible. Réessayez ou contactez-nous sur WhatsApp.");
   } finally {
     btn.disabled = false;
     btn.innerHTML = originalHTML;
@@ -678,7 +752,6 @@ function startInvoicePoll(ref) {
       if (!content) return;
       const pill = content.querySelector('.inv-status-pill');
       if (!pill) return;
-      // Détecte si le statut a changé
       const expectedClass = 'inv-status-pill inv-status-' + ({
         pending: 'pending', confirmed: 'confirmed', delivered: 'delivered', cancelled: 'cancelled'
       }[fresh.status] || 'pending');
@@ -883,13 +956,15 @@ function initSearch() {
 
   let debounceTimer;
 
+  // ← CORRIGÉ : normalisation accents + description
   function renderSuggestions() {
-    const q = searchQuery.toLowerCase();
+    const q = normalize(searchQuery);
     if (!q) { sugg.classList.remove('active'); sugg.innerHTML = ''; return; }
     const matches = ORAIMO_PRODUCTS.filter(p =>
-      (p.name || '').toLowerCase().includes(q) ||
-      (p.categoryLabel || '').toLowerCase().includes(q) ||
-      (p.tags || []).some(t => t.toLowerCase().includes(q))
+      normalize(p.name).includes(q) ||
+      normalize(p.categoryLabel).includes(q) ||
+      normalize(p.description).includes(q) ||
+      (p.tags || []).some(t => normalize(t).includes(q))
     ).slice(0, 6);
 
     if (!matches.length) {
@@ -1047,10 +1122,14 @@ function initSocials() {
   });
 }
 
+// ← CORRIGÉ : rafraîchit aussi le panier (aperçu frais de livraison)
 function initDeliveryZone() {
   const sel = $('delivery-zone');
   if (!sel) return;
-  sel.addEventListener('change', updateCheckoutRecap);
+  sel.addEventListener('change', () => {
+    updateCheckoutRecap();
+    updateCartUI();
+  });
 }
 
 function initPayment() {
@@ -1059,7 +1138,15 @@ function initPayment() {
   });
 }
 
+// ← NOUVEAU : sauvegarde le HTML d'origine du panier (pour restauration après succès)
+function ensureCartStep1Saved() {
+  if (originalCartStep1HTML) return;
+  const step1 = $('cart-step-1');
+  if (step1) originalCartStep1HTML = step1.innerHTML;
+}
+
 function init() {
+  ensureCartStep1Saved();   // ← NOUVEAU
   initScrollProgress();
   startHeroAutoRotate();
   initAdMarquee();
