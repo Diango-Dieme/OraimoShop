@@ -74,14 +74,18 @@ svg{width:1em;height:1em;display:block}
 .topbar b{font:800 18px var(--font-display);letter-spacing:-.02em}
 .live{margin-left:auto;display:flex;align-items:center;gap:var(--s2);font-size:13px;color:var(--ink-3);
   padding:8px 14px;border-radius:var(--r-full)}
-.live span{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.live span{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.live.live-offline span{background:var(--amber);animation:none}
 .icon-btn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:19px;transition:.25s var(--ease-out)}
 .icon-btn:hover{color:var(--danger);transform:scale(1.06)}
 
 .hero{position:relative;padding:var(--s4) 0 var(--s6)}
 .hero-row{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s4)}
 .hero-main{flex:1;min-width:0}
-.hero-n{font:800 clamp(96px,26vw,168px)/.8 var(--font-display);letter-spacing:-.06em}
+.hero-n{font:800 clamp(96px,26vw,168px)/.8 var(--font-display);letter-spacing:-.06em;display:inline-block}
+.hero-n.pop{animation:pop .55s var(--ease-out)}
+@keyframes pop{0%{transform:scale(1);color:var(--ink)}40%{transform:scale(1.08);color:var(--green)}100%{transform:scale(1);color:var(--ink)}}
 .hero-t{font:700 clamp(22px,5vw,30px)/1.1 var(--font-display);letter-spacing:-.03em;margin-top:var(--s4);max-width:14ch}
 
 .week-card{flex:none;width:240px;padding:14px;border-radius:20px}
@@ -111,7 +115,7 @@ svg{width:1em;height:1em;display:block}
 .search:focus-within{box-shadow:var(--shadow-md),0 0 0 3px rgba(16,185,129,.25)}
 
 .list{display:flex;flex-direction:column;gap:var(--s3)}
-.row{width:100%;text-align:left;display:flex;align-items:center;gap:var(--s4);padding:var(--s4);border-radius:var(--r-lg);transition:transform .35s var(--ease-out),box-shadow .35s var(--ease-out)}
+.row{width:100%;text-align:left;display:flex;align-items:center;gap:var(--s4);padding:var(--s4);border-radius:var(--r-lg);transition:transform .35s var(--ease-out),box-shadow .35s var(--ease-out),opacity .3s}
 .row:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg),inset 0 1px 0 #fff}
 .row:active{transform:scale(.985)}
 .row.off{opacity:.62}
@@ -219,7 +223,7 @@ svg{width:1em;height:1em;display:block}
 <main id="dashboard">
   <header class="topbar">
     <div class="mark">D</div><b>DIANGO TECH</b>
-    <div class="live glass"><span></span><em id="refresh-info" style="font-style:normal">En direct</em></div>
+    <div class="live glass" id="live-indicator"><span></span><em id="refresh-info" style="font-style:normal">En direct</em></div>
     <button class="icon-btn glass" id="logout-btn" aria-label="Déconnexion"></button>
   </header>
 
@@ -276,14 +280,22 @@ svg{width:1em;height:1em;display:block}
 
 <div id="toast-a" class="glass" role="status"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://hlhucdxjzsmwzpqinkmn.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_n9CAnwKgZ4kfzPN31iTF_g_NpOVzoEQ";
 const SESSION_KEY = 'oraimo_admin_pass';
 const SESSION_TIME_KEY = 'oraimo_admin_time';
 const SESSION_DURATION = 24 * 60 * 60 * 1000;
+const BASE_TITLE = 'Admin — DIANGO TECH';
 
 let adminPassword = null, activeFilter = 'pending', allOrders = [], everything = [], current = null, refreshTimer = null;
+let sbAdmin = null, adminRealtimeChannel = null;
+let audioCtx = null;
+let lastPendingCount = -1;
+let realtimeRefreshDebounce = null;
+let suppressRealtimeUntil = 0;
+
 const $ = s => document.querySelector(s);
 const FR = n => Number(n || 0).toLocaleString('fr-FR');
 const FRc = n => new Intl.NumberFormat('fr-FR', {notation:'compact', maximumFractionDigits:1}).format(Number(n || 0));
@@ -326,6 +338,109 @@ function ago(d){
   return new Date(d).toLocaleDateString('fr-FR', {day:'2-digit', month:'short'});
 }
 
+// === Notifications ===
+function playNotificationSound() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const play = (freq, delay, dur) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.frequency.value = freq; osc.type = 'sine';
+      gain.gain.setValueAtTime(0.12, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + dur);
+    };
+    play(880, 0, 0.2);
+    play(1320, 0.15, 0.25);
+  } catch(e) {}
+}
+function vibrateAdmin() {
+  if ('vibrate' in navigator) { try { navigator.vibrate([150, 80, 150]); } catch {} }
+}
+async function requestNotificationPermission() {
+  if (!('Notification' in window)) return false;
+  if (Notification.permission === 'granted') return true;
+  if (Notification.permission === 'denied') return false;
+  try {
+    const r = await Notification.requestPermission();
+    return r === 'granted';
+  } catch { return false; }
+}
+function showBrowserNotification() {
+  if ('Notification' in window && Notification.permission === 'granted') {
+    try {
+      new Notification('🛒 Nouvelle commande DIANGO TECH', {
+        body: 'Ouvrez l\'admin pour voir les détails',
+        tag: 'new-order',
+        silent: true
+      });
+    } catch(e) {}
+  }
+}
+function updateTabTitle(pendingCount) {
+  document.title = pendingCount > 0 ? `(${pendingCount}) ${BASE_TITLE}` : BASE_TITLE;
+}
+
+// === Supabase Realtime ===
+function ensureAdminSupabase() {
+  if (sbAdmin) return sbAdmin;
+  if (!window.supabase) return null;
+  try {
+    sbAdmin = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    return sbAdmin;
+  } catch (e) { console.warn('Supabase init failed', e); return null; }
+}
+
+function startAdminRealtime() {
+  const client = ensureAdminSupabase();
+  if (!client || adminRealtimeChannel) return;
+  try {
+    adminRealtimeChannel = client
+      .channel('admin:orders')
+      .on('broadcast', { event: 'order_event' }, (payload) => {
+        const data = payload?.payload || {};
+        const now = Date.now();
+        // Anti-doublon si l'action vient de nous
+        const fromUs = now < suppressRealtimeUntil;
+        if (data.type === 'INSERT' && !fromUs) {
+          playNotificationSound();
+          vibrateAdmin();
+          showBrowserNotification();
+          toast('🛎 Nouvelle commande !');
+        }
+        // Debounce le refresh
+        clearTimeout(realtimeRefreshDebounce);
+        realtimeRefreshDebounce = setTimeout(() => {
+          if (adminPassword) {
+            loadOrders(activeFilter);
+            refreshCounts();
+          }
+        }, 250);
+      })
+      .subscribe((status) => {
+        const li = $('#live-indicator');
+        if (!li) return;
+        if (status === 'SUBSCRIBED') {
+          li.classList.remove('live-offline');
+          $('#refresh-info').textContent = 'En direct';
+        } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
+          li.classList.add('live-offline');
+          $('#refresh-info').textContent = 'Reconnexion…';
+        }
+      });
+  } catch (e) { console.warn('Realtime subscribe failed', e); }
+}
+
+function stopAdminRealtime() {
+  if (adminRealtimeChannel && sbAdmin) {
+    try { sbAdmin.removeChannel(adminRealtimeChannel); } catch {}
+  }
+  adminRealtimeChannel = null;
+}
+
 async function rpc(fn, body){
   const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
     method:'POST', headers:{apikey:SUPABASE_ANON_KEY, 'Content-Type':'application/json'}, body:JSON.stringify(body)
@@ -346,11 +461,15 @@ function dropSession(){ localStorage.removeItem(SESSION_KEY); localStorage.remov
 
 function showLogin(){
   $('#login-screen').classList.add('show'); $('#dashboard').classList.remove('show'); $('#dock').hidden = true;
+  stopAdminRealtime();
+  document.title = BASE_TITLE;
   setTimeout(() => $('#admin-pass').focus(), 100);
 }
 function showDashboard(){
   $('#login-screen').classList.remove('show'); $('#dashboard').classList.add('show'); $('#dock').hidden = false;
+  startAdminRealtime();
   startAutoRefresh();
+  requestNotificationPermission();
 }
 $('#pass-eye').onclick = () => { const i = $('#admin-pass'); i.type = i.type === 'password' ? 'text' : 'password'; };
 $('#login-btn').addEventListener('click', async () => {
@@ -368,7 +487,7 @@ $('#login-btn').addEventListener('click', async () => {
   } finally { btn.disabled = false; btn.textContent = 'Entrer'; }
 });
 $('#admin-pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('#login-btn').click(); });
-$('#logout-btn').onclick = () => { dropSession(); adminPassword = null; clearInterval(refreshTimer); location.reload(); };
+$('#logout-btn').onclick = () => { dropSession(); adminPassword = null; clearInterval(refreshTimer); stopAdminRealtime(); location.reload(); };
 
 async function loadOrders(filter){
   activeFilter = filter;
@@ -378,7 +497,10 @@ async function loadOrders(filter){
   try {
     allOrders = await fetchOrders(filter);
     renderOrders(); refreshCounts();
-    $('#refresh-info').textContent = 'Actualisé ' + new Date().toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+    const li = $('#live-indicator');
+    if (li && !li.classList.contains('live-offline')) {
+      $('#refresh-info').textContent = 'En direct';
+    }
   } catch (e) {
     if (e.message === 'UNAUTHORIZED') { dropSession(); showLogin(); }
     else $('#orders').innerHTML = `<div class="empty glass"><b>Chargement impossible</b>${esc(e.message)}</div>`;
@@ -391,7 +513,15 @@ async function refreshCounts(){
     everything.forEach(o => { if (c[o.status] !== undefined) c[o.status]++; if (v[o.status] !== undefined) v[o.status] += Number(o.total || 0); });
     for (const k in c) $('#count-' + k).textContent = c[k];
     $('#count-all').textContent = everything.length;
-    $('#hero-n').textContent = c.pending;
+
+    const el = $('#hero-n');
+    el.textContent = c.pending;
+    if (lastPendingCount !== -1 && c.pending > lastPendingCount) {
+      el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+    }
+    lastPendingCount = c.pending;
+    updateTabTitle(c.pending);
+
     $('#hero-t').textContent = c.pending === 0 ? 'Tout est à jour' : c.pending === 1 ? 'commande à confirmer' : 'commandes à confirmer';
     $('#fig-pending').innerHTML = `${FR(v.pending)}<em>FCFA</em>`;
     $('#fig-delivered').innerHTML = `${FR(v.delivered)}<em>FCFA</em>`;
@@ -459,7 +589,7 @@ $('#dock').addEventListener('click', e => { const b = e.target.closest('button')
 function openSheet(){
   const o = current, st = ST[o.status] || ST.pending;
   $('#sh-ref').textContent = o.order_ref;
-  const pill = $('#sh-pill'); pill.textContent = st.l; pill.style.setProperty('--c', st.c === 'var(--ink)' ? 'var(--ink)' : st.c);
+  const pill = $('#sh-pill'); pill.textContent = st.l; pill.style.setProperty('--c', st.c);
   const cancelled = o.status === 'cancelled';
   const idx = {pending:0, confirmed:1, delivered:2}[o.status] ?? 0;
   const steps = [['Reçue','clock'],['Confirmée','check'],['Livrée','box']].map((s, i) =>
@@ -481,13 +611,13 @@ function openSheet(){
   const intl = phone.startsWith('221') ? phone : '221' + phone.replace(/^0/, '');
   const msg = encodeURIComponent(`Bonjour ${o.client_name},\n\nVotre commande *${o.order_ref}* est confirmée ✅\nTotal : *${FR(o.total)} FCFA*\nPaiement : ${o.payment_method}\n` + (o.delivery_zone === 'retrait' ? 'Retrait sur place.' : 'Livraison : ' + o.delivery_zone + ' — ' + (o.delivery_address || '')));
   const next = o.status === 'pending' ? ['confirmed', 'Confirmer la commande'] : o.status === 'confirmed' ? ['delivered', 'Marquer comme livrée'] : null;
-  const canDelete = o.status === 'cancelled' || o.status === 'delivered';
+  // Test mode : delete always available
   $('#sh-foot').innerHTML = `${next ? `<button class="btn-main go" data-act="${next[0]}">${next[1]}</button>` : ''}
     <div class="sub-row">
       <a class="sbtn wa" target="_blank" rel="noopener" href="https://wa.me/${intl}?text=${msg}">${ic('wa')}WhatsApp</a>
       <button class="sbtn" data-copy>${ic('copy')}Copier réf.</button>
       ${o.status === 'pending' || o.status === 'confirmed' ? `<button class="sbtn no" data-act="cancelled">${ic('x')}Annuler</button>` : ''}
-      ${canDelete ? `<button class="sbtn del" data-act="delete">${ic('trash')}Supprimer</button>` : ''}
+      <button class="sbtn del" data-act="delete">${ic('trash')}Supprimer</button>
     </div>`;
   $('#sheet').classList.add('open'); $('#scrim').classList.add('open');
 }
@@ -518,6 +648,7 @@ $('#sh-foot').addEventListener('click', async e => {
     }
     clearTimeout(b._armTimer);
     b.disabled = true; b.innerHTML = 'Suppression…';
+    suppressRealtimeUntil = Date.now() + 1500; // évite le refresh redondant
     try {
       await deleteOrderRPC(current.id);
       toast('🗑 Commande supprimée');
@@ -531,11 +662,12 @@ $('#sh-foot').addEventListener('click', async e => {
   }
 
   if (act === 'cancelled' && !b.classList.contains('armed')) {
-    b.classList.add('armed'); b.textContent = 'Confirmer l’annulation';
+    b.classList.add('armed'); b.textContent = 'Confirmer l\'annulation';
     setTimeout(() => { if (b.isConnected) { b.classList.remove('armed'); b.innerHTML = ic('x') + 'Annuler'; } }, 3000);
     return;
   }
 
+  suppressRealtimeUntil = Date.now() + 1500; // évite le refresh redondant
   try {
     await updateStatusRPC(current.id, act);
     current.status = act;
@@ -549,7 +681,8 @@ $('#sh-foot').addEventListener('click', async e => {
 
 function startAutoRefresh(){
   clearInterval(refreshTimer);
-  refreshTimer = setInterval(() => { if (document.visibilityState === 'visible' && adminPassword) loadOrders(activeFilter); }, 20000);
+  // Fallback polling toutes les 30s (realtime fait le reste)
+  refreshTimer = setInterval(() => { if (document.visibilityState === 'visible' && adminPassword) loadOrders(activeFilter); }, 30000);
 }
 
 (async function init(){

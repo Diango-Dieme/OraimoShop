@@ -1,13 +1,10 @@
 // =============================================
-//  DIANGO TECH — Logique (v14 — Correctifs P0)
-//  Changelog v14 :
-//   - Recherche insensible aux accents + descriptions
-//   - alert() → toast, plus de reload au close panier
-//   - Scroll catalogue restauré au retour
-//   - Frais de livraison visibles dès le panier
-//   - Points carrousel masqués si 1 image
-//   - Vouvoiement cohérent
-//   - Retrait de l'allégation « N°1 en Afrique »
+//  DIANGO TECH — Logique (v15)
+//  Changelog :
+//   - Realtime client (canal order:REF)
+//   - Bouton supprimer dans suivi + mes commandes
+//   - Animations fluides (invoice refresh sans scroll jump)
+//   - Fallback polling 20s
 // =============================================
 
 const WHATSAPP_NUMBER = "221776853433";
@@ -97,17 +94,30 @@ let heroSlideIndex = 0;
 let heroTimer = null;
 let toastTimer = null;
 let invoicePollTimer = null;
-let catalogScrollY = 0;               // ← NOUVEAU : mémorise la position du catalogue
-let originalCartStep1HTML = null;     // ← NOUVEAU : sauvegarde le HTML d'origine du panier
+let catalogScrollY = 0;
+let originalCartStep1HTML = null;
+
+// Realtime state
+let sbClient = null;
+let realtimeInvoiceChannel = null;
+let currentInvoiceRef = null;
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const formatPrice = n => Number(n || 0).toLocaleString('fr-FR') + ' FCFA';
 const $ = id => document.getElementById(id);
-
-// ← NOUVEAU : normalisation pour recherche insensible aux accents
 const normalize = s => String(s ?? '')
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().trim();
+
+// === Supabase SDK init (lazy) ===
+function ensureSupabase() {
+  if (sbClient) return sbClient;
+  if (!window.supabase || !window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) return null;
+  try {
+    sbClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+    return sbClient;
+  } catch (e) { console.warn('Supabase init failed', e); return null; }
+}
 
 try {
   const rawCart = localStorage.getItem('oraimo_cart');
@@ -209,7 +219,6 @@ window.filterCategory = (cat) => {
   }, 50);
 };
 
-// ← CORRIGÉ : normalisation accents + recherche dans descriptions
 function getFilteredProducts() {
   let list = [...ORAIMO_PRODUCTS];
   if (currentCategory !== 'all') list = list.filter(p => p.category === currentCategory);
@@ -280,7 +289,6 @@ function showProductView(id) {
   const p = ORAIMO_PRODUCTS.find(x => x.id === id);
   if (!p) { window.location.hash = ''; return; }
 
-  // ← NOUVEAU : mémorise la position AVANT de cacher le catalogue
   const catalogEl = $('catalog-view');
   if (catalogEl && catalogEl.style.display !== 'none') {
     catalogScrollY = window.scrollY;
@@ -296,7 +304,6 @@ function showProductView(id) {
     `<img src="${img}" alt="${p.name}" class="gallery-img" onerror="this.src=window.FALLBACK_IMG">`
   ).join('');
 
-  // ← CORRIGÉ : masque les points si une seule image
   const dots = $('gallery-dots');
   dots.innerHTML = images.length > 1
     ? images.map((_, i) => `<span class="g-dot ${i === 0 ? 'active' : ''}" data-idx="${i}"></span>`).join('')
@@ -378,7 +385,6 @@ function showProductView(id) {
   }
 }
 
-// ← CORRIGÉ : restaure le scroll au retour catalogue
 function hideProductView() {
   const pv = $('product-view');
   const cv = $('catalog-view');
@@ -386,9 +392,7 @@ function hideProductView() {
   if (pv) pv.style.display = 'none';
   if (cv) cv.style.display = 'block';
   if (wasShowingProduct && catalogScrollY > 0) {
-    requestAnimationFrame(() => {
-      window.scrollTo({ top: catalogScrollY, behavior: 'instant' });
-    });
+    requestAnimationFrame(() => window.scrollTo({ top: catalogScrollY, behavior: 'instant' }));
   }
 }
 
@@ -430,7 +434,6 @@ function cartSubtotal() {
   }, 0);
 }
 
-// ← CORRIGÉ : frais de livraison visibles dès le panier
 function updateCartUI() {
   cart = cart.filter(i => ORAIMO_PRODUCTS.some(p => p.id === i.id));
   const count = cart.reduce((s, i) => s + i.qty, 0);
@@ -467,7 +470,6 @@ function updateCartUI() {
   const totalEl = $('cart-total-price');
   if (totalEl) totalEl.textContent = formatPrice(sub);
 
-  // ← NOUVEAU : aperçu frais de livraison dès le panier
   if (totalEl && totalEl.parentElement) {
     let feeEl = $('cart-delivery-fee');
     if (!feeEl) {
@@ -512,7 +514,6 @@ function openCart() {
   backToCart();
 }
 
-// ← CORRIGÉ : plus de location.reload(), restauration propre du panier
 function closeCart() {
   const drawer = $('cart-drawer');
   const overlay = $('cart-overlay');
@@ -525,12 +526,9 @@ function closeCart() {
   const step1 = $('cart-step-1');
   if (step1 && step1.dataset.success === '1') {
     delete step1.dataset.success;
-    // Restaure le HTML d'origine du panier
     if (originalCartStep1HTML) {
       step1.innerHTML = originalCartStep1HTML;
-      // Ré-attache le listener du bouton checkout (perdu au remplacement HTML)
       $('btn-go-to-checkout')?.addEventListener('click', goToCheckout);
-      // Re-rend le contenu (panier vide maintenant)
       updateCartUI();
     }
     backToCart();
@@ -595,7 +593,7 @@ function updatePaymentInstructions() {
 
 async function placeOrderToSupabase({ name, phone, zone, address, contact, payment }) {
   if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) {
-    throw new Error("Supabase non configuré (supabase-config.js manquant ?)");
+    throw new Error("Supabase non configuré");
   }
   const items = cart.map(it => {
     const p = ORAIMO_PRODUCTS.find(x => x.id === it.id);
@@ -619,7 +617,6 @@ async function placeOrderToSupabase({ name, phone, zone, address, contact, payme
   return Object.assign({}, json, { subtotal, delivery_fee });
 }
 
-// ← CORRIGÉ : vouvoiement cohérent
 function showOrderSuccess(order) {
   $('cart-step-2').style.display = 'none';
   const step1 = $('cart-step-1');
@@ -701,7 +698,6 @@ async function handleCheckout() {
     updateCartUI();
     showOrderSuccess(order);
   } catch (err) {
-    // ← CORRIGÉ : plus de alert(), toast à la place
     console.error(err);
     showToast("⚠️ Enregistrement impossible. Réessayez ou contactez-nous sur WhatsApp.");
   } finally {
@@ -736,32 +732,110 @@ async function fetchOrder(query) {
   } catch { return null; }
 }
 
-/* ============================================================
-   POLLING FACTURE — mises à jour temps réel (~10s)
-   ============================================================ */
+// === Delete client (test mode) ===
+async function deleteOrderClient(ref, phone) {
+  if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) throw new Error('Supabase non configuré');
+  const res = await fetch(`${window.SUPABASE_URL}/rest/v1/rpc/client_delete_order`, {
+    method: 'POST',
+    headers: { apikey: window.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_ref: ref, p_phone: phone })
+  });
+  if (!res.ok) throw new Error('Erreur suppression');
+  return res.json();
+}
+
+function removeFromLocalHistory(ref) {
+  try {
+    const raw = localStorage.getItem('oraimo_orders') || '[]';
+    const list = JSON.parse(raw);
+    localStorage.setItem('oraimo_orders', JSON.stringify(list.filter(o => (o.ref || o.order_ref) !== ref)));
+  } catch {}
+}
+
+window.deleteTrackedOrder = async (ref, phone) => {
+  if (!confirm('Supprimer définitivement cette commande ?')) return;
+  try {
+    await deleteOrderClient(ref, phone);
+    removeFromLocalHistory(ref);
+    showToast('🗑 Commande supprimée');
+    const results = $('track-results');
+    if (results) results.innerHTML = '<p style="text-align:center;padding:16px;color:#888">Commande supprimée.</p>';
+  } catch (err) {
+    showToast('Erreur : ' + err.message);
+  }
+};
+
+window.deleteLocalOrder = async (ref) => {
+  if (!confirm('Supprimer cette commande ?')) return;
+  const raw = localStorage.getItem('oraimo_orders') || '[]';
+  const list = JSON.parse(raw);
+  const order = list.find(o => (o.ref || o.order_ref) === ref);
+  if (order) {
+    try { await deleteOrderClient(ref, order.client_phone || ''); }
+    catch (e) { console.warn('Delete server failed, removing local only', e); }
+  }
+  removeFromLocalHistory(ref);
+  renderLocalOrders();
+  showToast('🗑 Commande supprimée');
+};
+
+// === Realtime (client invoice) ===
+function startInvoiceRealtime(ref) {
+  const client = ensureSupabase();
+  if (!client) return;
+  stopInvoiceRealtime();
+  currentInvoiceRef = ref;
+  try {
+    realtimeInvoiceChannel = client
+      .channel('order:' + ref)
+      .on('broadcast', { event: 'order_update' }, (payload) => {
+        const modal = $('invoice-modal');
+        if (modal && modal.classList.contains('active')) {
+          refreshInvoice(ref);
+        }
+      })
+      .subscribe();
+  } catch (e) { console.warn('Realtime subscribe failed', e); }
+}
+
+function stopInvoiceRealtime() {
+  if (realtimeInvoiceChannel && sbClient) {
+    try { sbClient.removeChannel(realtimeInvoiceChannel); } catch {}
+  }
+  realtimeInvoiceChannel = null;
+  currentInvoiceRef = null;
+}
+
+async function refreshInvoice(ref) {
+  try {
+    const fresh = await fetchOrder(ref);
+    if (!fresh) return;
+    const content = $('invoice-content');
+    if (!content) return;
+    const scrollTop = content.scrollTop;
+    const pill = content.querySelector('.inv-status-pill');
+    if (!pill) return;
+    const expectedClass = 'inv-status-pill inv-status-' + ({
+      pending: 'pending', confirmed: 'confirmed', delivered: 'delivered', cancelled: 'cancelled'
+    }[fresh.status] || 'pending');
+    if (pill.className !== expectedClass) {
+      renderInvoice(content, fresh);
+      content.scrollTop = scrollTop;
+      const labels = { pending: 'En attente', confirmed: 'Confirmée', delivered: 'Livrée', cancelled: 'Annulée' };
+      showToast('🔄 Statut mis à jour : ' + (labels[fresh.status] || fresh.status));
+      if ('vibrate' in navigator) navigator.vibrate(80);
+    }
+  } catch (e) {}
+}
+
 function startInvoicePoll(ref) {
   stopInvoicePoll();
-  invoicePollTimer = setInterval(async () => {
+  invoicePollTimer = setInterval(() => {
     if (document.visibilityState !== 'visible') return;
     const modal = $('invoice-modal');
     if (!modal || !modal.classList.contains('active')) { stopInvoicePoll(); return; }
-    try {
-      const fresh = await fetchOrder(ref);
-      if (!fresh) return;
-      const content = $('invoice-content');
-      if (!content) return;
-      const pill = content.querySelector('.inv-status-pill');
-      if (!pill) return;
-      const expectedClass = 'inv-status-pill inv-status-' + ({
-        pending: 'pending', confirmed: 'confirmed', delivered: 'delivered', cancelled: 'cancelled'
-      }[fresh.status] || 'pending');
-      if (pill.className !== expectedClass) {
-        renderInvoice(content, fresh);
-        const labels = { pending: 'En attente', confirmed: 'Confirmée', delivered: 'Livrée', cancelled: 'Annulée' };
-        showToast('🔄 Statut mis à jour : ' + (labels[fresh.status] || fresh.status));
-      }
-    } catch (e) { /* silent */ }
-  }, 10000);
+    refreshInvoice(ref);
+  }, 20000);
 }
 
 function stopInvoicePoll() {
@@ -786,6 +860,7 @@ async function openInvoice(ref) {
       return;
     }
     renderInvoice(content, order);
+    startInvoiceRealtime(ref);
     startInvoicePoll(ref);
   } catch (e) {
     content.innerHTML = `<p style="text-align:center;padding:40px;color:#DC2626">Erreur : ${e.message}</p>`;
@@ -795,6 +870,7 @@ window.openInvoice = openInvoice;
 
 function closeInvoice() {
   stopInvoicePoll();
+  stopInvoiceRealtime();
   $('invoice-modal')?.classList.remove('active');
   $('invoice-overlay')?.classList.remove('active');
   document.body.classList.remove('no-scroll');
@@ -914,6 +990,11 @@ function renderLocalOrders() {
         <a class="order-link"
            href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Bonjour, ma commande ' + o.ref)}"
            target="_blank" rel="noopener">💬 WhatsApp →</a>
+        <button onclick="deleteLocalOrder('${o.ref}')"
+          title="Supprimer cette commande"
+          style="background:transparent;color:#DC2626;border:1px solid #DC2626;padding:8px 10px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px;margin-left:auto">
+          🗑
+        </button>
       </div>
     </div>
   `).join('');
@@ -956,7 +1037,6 @@ function initSearch() {
 
   let debounceTimer;
 
-  // ← CORRIGÉ : normalisation accents + description
   function renderSuggestions() {
     const q = normalize(searchQuery);
     if (!q) { sugg.classList.remove('active'); sugg.innerHTML = ''; return; }
@@ -1066,6 +1146,7 @@ function initButtons() {
         return;
       }
       const ref = order.order_ref || order.ref;
+      const phone = order.client_phone || '';
       const statusLabel = order.status === 'pending' ? 'En attente'
                         : order.status === 'confirmed' ? 'Confirmée'
                         : order.status === 'delivered' ? 'Livrée'
@@ -1073,10 +1154,17 @@ function initButtons() {
       results.innerHTML = `<div class="order-card">
         <div class="order-card-head"><span>${ref}</span><span class="order-status">${statusLabel}</span></div>
         <div class="order-meta">${formatPrice(order.total)}</div>
-        <button onclick="openInvoice('${ref}')"
-          style="margin-top:8px;background:#10B981;color:white;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px">
-          🧾 Voir la facture
-        </button>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+          <button onclick="openInvoice('${ref}')"
+            style="background:#10B981;color:white;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px">
+            🧾 Voir la facture
+          </button>
+          <button onclick="deleteTrackedOrder('${ref}', '${phone.replace(/'/g, "\\'")}')"
+            title="Supprimer cette commande"
+            style="background:transparent;color:#DC2626;border:1px solid #DC2626;padding:8px 10px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px;margin-left:auto">
+            🗑
+          </button>
+        </div>
       </div>`;
     } catch (e) {
       results.innerHTML = `<p style="text-align:center;padding:16px;color:#DC2626">Erreur : ${e.message}</p>`;
@@ -1122,7 +1210,6 @@ function initSocials() {
   });
 }
 
-// ← CORRIGÉ : rafraîchit aussi le panier (aperçu frais de livraison)
 function initDeliveryZone() {
   const sel = $('delivery-zone');
   if (!sel) return;
@@ -1138,7 +1225,6 @@ function initPayment() {
   });
 }
 
-// ← NOUVEAU : sauvegarde le HTML d'origine du panier (pour restauration après succès)
 function ensureCartStep1Saved() {
   if (originalCartStep1HTML) return;
   const step1 = $('cart-step-1');
@@ -1146,7 +1232,7 @@ function ensureCartStep1Saved() {
 }
 
 function init() {
-  ensureCartStep1Saved();   // ← NOUVEAU
+  ensureCartStep1Saved();
   initScrollProgress();
   startHeroAutoRotate();
   initAdMarquee();
