@@ -19,6 +19,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=20241206">
+    <link rel="stylesheet" href="video-sections.css">
 
     <script>
       console.log('%c[DIANGO TECH] index chargé', 'color:#10B981;font-weight:700;font-size:14px');
@@ -401,34 +402,43 @@
     </div>
 
     <main id="catalog-view">
-        <section class="hero">
-            <div class="hero-grid">
-                <div class="hero-copy">
-                    <div class="hero-eyebrow"><span class="pulse-dot"></span> Nouveauté 2026</div>
-                    <h1 class="hero-title">Le son<br><span class="title-grad">qui vous suit.</span></h1>
-                    <p class="hero-sub">Découvrez notre gamme high-tech. Écouteurs, Powerbanks et Montres connectées.</p>
-                    <div class="hero-actions">
-                        <button class="btn-primary" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">
-                            <span>Explorer</span>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                        </button>
-                    </div>
-                </div>
-                <div class="hero-visual">
-                    <div class="hero-carousel" id="hero-carousel">
-                        <div class="carousel-track">
-                            <img src="hero-1.jpg" alt="Nouveauté" class="carousel-slide active" width="400" height="500">
-                            <img src="hero-2.jpg" alt="Son Style Arme" class="carousel-slide" width="400" height="500" loading="lazy">
-                            <img src="hero-3.jpg" alt="Intelligent Élégant Connecté" class="carousel-slide" width="400" height="500" loading="lazy">
-                        </div>
-                        <div class="carousel-dots" role="tablist" aria-label="Visuels">
-                            <button class="c-dot active" onclick="setHeroSlide(0)" aria-label="Visuel 1"></button>
-                            <button class="c-dot" onclick="setHeroSlide(1)" aria-label="Visuel 2"></button>
-                            <button class="c-dot" onclick="setHeroSlide(2)" aria-label="Visuel 3"></button>
-                        </div>
-                    </div>
-                </div>
+        <!-- ============================================
+             HERO VIDÉO — OPN 371.mp4
+             Rôle : mood / brand statement (100vh full-bleed)
+             ============================================ -->
+        <section class="video-hero" aria-label="Présentation DIANGO TECH">
+            <video
+                class="video-hero-media"
+                data-video
+                preload="metadata"
+                muted
+                loop
+                playsinline
+                webkit-playsinline
+                autoplay>
+                <source src="OPN%20371.mp4" type="video/mp4">
+            </video>
+
+            <div class="video-hero-overlay">
+                <span class="video-hero-eyebrow" data-reveal>DIANGO TECH</span>
+                <h1 class="video-hero-title">
+                    <span data-reveal-word style="--delay:0">Son.</span>
+                    <span data-reveal-word style="--delay:1">Style.</span>
+                    <span data-reveal-word style="--delay:2">Âme.</span>
+                </h1>
+                <p class="video-hero-sub" data-reveal>
+                    L'expérience audio réinventée. Garantie 12 mois. Livraison partout au Sénégal.
+                </p>
+                <button class="video-hero-cta" data-reveal onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">
+                    Découvrir la boutique
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14M13 6l6 6-6 6"/>
+                    </svg>
+                </button>
             </div>
+
+            <div class="video-hero-scroll-hint" aria-hidden="true">↓</div>
         </section>
 
         <section class="campaign c1">
@@ -479,26 +489,67 @@
         <section class="ad-break b1">
             <div class="ad-break-content">
                 <h2>La qualité, certifiée.</h2>
-                <p>Rejoignez des millions d'utilisateurs qui nous font confiance.</p>
+                <p>Des produits testés et approuvés par nos clients.</p>
             </div>
         </section>
 
-        <section class="campaign c2">
-            <div class="campaign-content">
-                <span class="campaign-kicker">Puissance illimitée</span>
-                <h2>Ne vous arrêtez<br>plus jamais.</h2>
-                <p>Powerbanks 20 000 mAh, charge rapide 30W, câble intégré. Prêt pour toutes vos aventures.</p>
-                <a href="#shop" class="btn-campaign" onclick="filterCategory('powerbanks')">
-                    Voir les Powerbanks
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                </a>
+        <!-- ============================================
+             SPOTLIGHT #1 — PowerNova L11.mp4
+             Placée après la boutique : le visiteur a scrollé,
+             on ravive son désir avec une histoire produit.
+             ============================================ -->
+        <section class="video-feature" aria-label="PowerNova L11">
+            <div class="video-feature-inner">
+                <div class="video-feature-media" data-reveal="scale">
+                    <video data-video preload="none" muted loop playsinline webkit-playsinline>
+                        <source src="PowerNova%20L11.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="video-feature-content">
+                    <span class="video-feature-eyebrow" data-reveal>Nouveau</span>
+                    <h2 class="video-feature-title" data-reveal>PowerNova L11.</h2>
+                    <p class="video-feature-desc" data-reveal>
+                        Une puissance qui tient dans la poche. Chargez plus vite, plus longtemps,
+                        avec une autonomie pensée pour votre quotidien.
+                    </p>
+                    <button class="video-feature-cta" data-reveal onclick="filterCategory('powerbanks')">
+                        Découvrir
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14M13 6l6 6-6 6"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
         </section>
 
-        <section class="ad-break b2">
-            <div class="ad-break-content">
-                <h2>L'univers DIANGO TECH.</h2>
-                <p>Le style, la performance et l'innovation, réunis.</p>
+        <!-- ============================================
+             SPOTLIGHT #2 — oraimo PowerNova L11.mp4
+             Classe .video-feature--reverse → miroir (vidéo à droite).
+             Dernier push désir avant footer.
+             ============================================ -->
+        <section class="video-feature video-feature--reverse" aria-label="oraimo PowerNova L11">
+            <div class="video-feature-inner">
+                <div class="video-feature-media" data-reveal="scale">
+                    <video data-video preload="none" muted loop playsinline webkit-playsinline>
+                        <source src="oraimo%20PowerNova%20L11.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="video-feature-content">
+                    <span class="video-feature-eyebrow" data-reveal>Édition oraimo</span>
+                    <h2 class="video-feature-title" data-reveal>oraimo PowerNova L11.</h2>
+                    <p class="video-feature-desc" data-reveal>
+                        La signature oraimo dans sa forme la plus pure. Design primé, fiabilité éprouvée,
+                        garantie 12 mois.
+                    </p>
+                    <button class="video-feature-cta" data-reveal onclick="filterCategory('powerbanks')">
+                        Voir la gamme
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14M13 6l6 6-6 6"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
         </section>
     </main>
@@ -667,6 +718,7 @@
     <script src="products.js?v=20241206"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="app.js?v=20241206"></script>
+    <script src="video-sections.js"></script>
 
     <script>
       (function () {
