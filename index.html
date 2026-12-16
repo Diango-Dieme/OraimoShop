@@ -20,6 +20,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=20241206">
     <link rel="stylesheet" href="video-sections.css">
+    <link rel="stylesheet" href="boompop.css">
 
     <script>
       console.log('%c[DIANGO TECH] index chargé', 'color:#10B981;font-weight:700;font-size:14px');
@@ -453,6 +454,75 @@
             </div>
         </section>
 
+        <!-- ============================================
+             BOOMPOP AIR — Dual Colorway Showcase
+             Placée après SpaceBuds : bloc audio cohérent.
+             Images : pubcasque1.jpeg (noir) + pubcasque2.jpeg (violet)
+             ============================================ -->
+        <section class="boompop" aria-label="BoomPop Air — deux coloris">
+            <div class="boompop-glow boompop-glow--dark"></div>
+            <div class="boompop-glow boompop-glow--purple"></div>
+
+            <div class="boompop-inner">
+                <div class="boompop-head">
+                    <span class="boompop-eyebrow" data-reveal>Édition limitée</span>
+                    <h2 class="boompop-title">
+                        <span data-reveal-word style="--delay:0">BoomPop</span>
+                        <span data-reveal-word style="--delay:1">Air<span class="boompop-dot">.</span></span>
+                    </h2>
+                    <p class="boompop-sub" data-reveal>
+                        Deux coloris. Une même signature sonore.
+                    </p>
+                </div>
+
+                <div class="boompop-grid">
+                    <article class="boompop-card boompop-card--dark"
+                             data-reveal-side="left"
+                             data-boompop-card>
+                        <div class="boompop-media">
+                            <img src="pubcasque1.jpeg"
+                                 alt="BoomPop Air — Édition Noir"
+                                 loading="lazy">
+                        </div>
+                        <div class="boompop-caption">
+                            <div class="boompop-caption-main">
+                                <h3 class="boompop-name">Édition Noir.</h3>
+                                <p class="boompop-tagline">Énergie sans souci.</p>
+                            </div>
+                            <span class="boompop-metric">80h</span>
+                        </div>
+                    </article>
+
+                    <article class="boompop-card boompop-card--purple"
+                             data-reveal-side="right"
+                             data-boompop-card>
+                        <div class="boompop-media">
+                            <img src="pubcasque2.jpeg"
+                                 alt="BoomPop Air — Édition Violet"
+                                 loading="lazy">
+                        </div>
+                        <div class="boompop-caption">
+                            <div class="boompop-caption-main">
+                                <h3 class="boompop-name">Édition Violet.</h3>
+                                <p class="boompop-tagline">Une touche de style.</p>
+                            </div>
+                            <span class="boompop-metric">Style</span>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="boompop-foot" data-reveal>
+                    <button class="boompop-cta" onclick="filterCategory('audio')">
+                        Voir BoomPop Air
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14M13 6l6 6-6 6"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
         <section class="ad-marquee" aria-label="Galerie publicitaire">
             <div class="ad-track" id="ad-track"></div>
         </section>
@@ -719,6 +789,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="app.js?v=20241206"></script>
     <script src="video-sections.js"></script>
+    <script src="boompop.js"></script>
 
     <script>
       (function () {
