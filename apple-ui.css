@@ -505,3 +505,40 @@ button:disabled {
     border: 1.5px solid #0A0A0A !important;
   }
 }
+/* ============================================================
+   19. SPOTLIGHT SEQUENCE — Tighter rhythm
+   Réduit l'espace entre les 3 sections consécutives :
+   PowerNova → oraimo PowerNova → BoomPop Air
+   ============================================================ */
+
+/* Padding de base : 172px → ~58px desktop / 80px → 32px mobile */
+.video-feature,
+.boompop {
+  padding: clamp(32px, 4vw, 72px) clamp(20px, 5vw, 64px) !important;
+}
+
+/* Sections adjacentes : top padding réduit (évite le double gap) */
+.video-feature + .video-feature,
+.video-feature + .boompop {
+  padding-top: clamp(12px, 1.5vw, 24px) !important;
+}
+
+/* Progressive enhancement : bottom padding réduit si suivi
+   (supporté Chrome 105+, Safari 15.4+, Firefox 121+) */
+.video-feature:has(+ .video-feature),
+.video-feature:has(+ .boompop) {
+  padding-bottom: clamp(12px, 1.5vw, 24px) !important;
+}
+
+/* Espacement interne média/texte réduit proportionnellement */
+.video-feature-inner {
+  gap: clamp(20px, 3vw, 48px) !important;
+}
+
+/* BoomPop : espacement head/grid/foot réduit */
+.boompop-head {
+  margin-bottom: clamp(32px, 4vw, 56px) !important;
+}
+.boompop-grid {
+  margin-bottom: clamp(24px, 3vw, 40px) !important;
+}
