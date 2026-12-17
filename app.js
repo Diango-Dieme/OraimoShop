@@ -1,10 +1,5 @@
 // =============================================
-//  DIANGO TECH — Logique (v15)
-//  Changelog :
-//   - Realtime client (canal order:REF)
-//   - Bouton supprimer dans suivi + mes commandes
-//   - Animations fluides (invoice refresh sans scroll jump)
-//   - Fallback polling 20s
+//  DIANGO TECH — Logique (v16 — Bento categories)
 // =============================================
 
 const WHATSAPP_NUMBER = "221776853433";
@@ -83,6 +78,18 @@ const CATEGORIES = [
   { key: 'audio',      label: 'Audio' }
 ];
 
+// ---- NOUVEAU : icônes pour tuiles bento ----
+const CATEGORY_ICONS = {
+  all: '✦',
+  packs: '🔥',
+  earbuds: '🎧',
+  powerbanks: '⚡',
+  watches: '⌚',
+  chargers: '🔌',
+  cables: '🔗',
+  audio: '🔊'
+};
+
 let cart = [];
 let currentCategory = 'all';
 let searchQuery = '';
@@ -97,7 +104,6 @@ let invoicePollTimer = null;
 let catalogScrollY = 0;
 let originalCartStep1HTML = null;
 
-// Realtime state
 let sbClient = null;
 let realtimeInvoiceChannel = null;
 let currentInvoiceRef = null;
@@ -109,7 +115,6 @@ const normalize = s => String(s ?? '')
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().trim();
 
-// === Supabase SDK init (lazy) ===
 function ensureSupabase() {
   if (sbClient) return sbClient;
   if (!window.supabase || !window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) return null;
@@ -194,12 +199,20 @@ function initAdMarquee() {
   track.innerHTML = html + html;
 }
 
+// ---- MODIFIÉ : tuiles bento au lieu de pills ----
 function renderCategories() {
   const container = $('category-pills');
   if (!container) return;
+
+  container.classList.add('bento-cats');
+
   container.innerHTML = CATEGORIES.map(c =>
-    `<button class="cat-btn ${c.key === currentCategory ? 'active' : ''}" data-cat="${c.key}">${c.label}</button>`
+    `<button class="cat-btn cat-tile ${c.key === currentCategory ? 'active' : ''}" data-cat="${c.key}" type="button">
+      <span class="cat-tile-icon" aria-hidden="true">${CATEGORY_ICONS[c.key] || '•'}</span>
+      <span class="cat-tile-label">${c.label}</span>
+    </button>`
   ).join('');
+
   container.querySelectorAll('.cat-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       currentCategory = btn.dataset.cat;
@@ -732,7 +745,6 @@ async function fetchOrder(query) {
   } catch { return null; }
 }
 
-// === Delete client (test mode) ===
 async function deleteOrderClient(ref, phone) {
   if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) throw new Error('Supabase non configuré');
   const res = await fetch(`${window.SUPABASE_URL}/rest/v1/rpc/client_delete_order`, {
@@ -779,7 +791,6 @@ window.deleteLocalOrder = async (ref) => {
   showToast('🗑 Commande supprimée');
 };
 
-// === Realtime (client invoice) ===
 function startInvoiceRealtime(ref) {
   const client = ensureSupabase();
   if (!client) return;

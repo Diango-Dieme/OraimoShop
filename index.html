@@ -22,6 +22,13 @@
     <link rel="stylesheet" href="video-sections.css">
     <link rel="stylesheet" href="boompop.css">
     <link rel="stylesheet" href="apple-ui.css">
+    <link rel="stylesheet" href="dark-minimal.css">
+    <link rel="stylesheet" href="bento.css">
+    <link rel="stylesheet" href="dark-mode.css">
+    <link rel="stylesheet" href="bento-extras.css">
+    <link rel="stylesheet" href="cursor.css">
+
+    <script src="dark-mode.js"></script>
 
     <script>
       console.log('%c[DIANGO TECH] index chargé', 'color:#10B981;font-weight:700;font-size:14px');
@@ -376,6 +383,7 @@
                     <span class="brand-text" style="display:none">Django<span class="brand-dot">.</span>Tech</span>
                 </a>
                 <div class="header-actions">
+                    <button id="btn-theme" class="icon-btn glass-btn" aria-label="Changer de thème" type="button"></button>
                     <button id="btn-search" class="icon-btn glass-btn" aria-label="Rechercher" type="button">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
@@ -404,10 +412,6 @@
     </div>
 
     <main id="catalog-view">
-        <!-- ============================================
-             HERO VIDÉO — OPN 371.mp4
-             Rôle : mood / brand statement (100vh full-bleed)
-             ============================================ -->
         <section class="video-hero" aria-label="Présentation DIANGO TECH">
             <video
                 class="video-hero-media"
@@ -459,16 +463,6 @@
             <div class="ad-track" id="ad-track"></div>
         </section>
 
-        <div class="trust-strip">
-            <div class="trust-item"><span class="trust-icon">🛡</span><div><strong>Produits authentiques</strong><span>Garantie 12 mois</span></div></div>
-            <div class="trust-item"><span class="trust-icon">🚚</span><div><strong>Livraison rapide</strong><span>Dakar 24h</span></div></div>
-            <div class="trust-item"><span class="trust-icon">💳</span><div><strong>Paiement flexible</strong><span>Wave · OM · Cash</span></div></div>
-            <div class="trust-item"><span class="trust-icon">💬</span><div><strong>Support WhatsApp</strong><span>7j/7</span></div></div>
-        </div>
-
-        <!-- ============================================
-             BOUTIQUE — Produits en priorité (UX)
-             ============================================ -->
         <section class="shop" id="shop">
             <div class="section-head">
                 <div><span class="section-kicker">Le catalogue</span><h2 class="section-title">Tous nos produits</h2></div>
@@ -491,139 +485,60 @@
             <div class="product-grid" id="product-grid"></div>
         </section>
 
+        <!-- ============================================
+             BENTO FEATURES — remplace les anciennes sections
+             SpaceBuds (grand) + PowerNova + oraimo + BoomPop
+             ============================================ -->
+        <section class="bento-features" aria-label="Nos produits phares" data-reveal>
+            <article class="bf-card bf-spacebuds">
+                <div class="bf-media">
+                    <img src="hero-1.jpg" alt="SpaceBuds Pro" loading="lazy">
+                </div>
+                <div class="bf-body">
+                    <span class="bf-tag">Best-seller</span>
+                    <h3 class="bf-title">SpaceBuds.</h3>
+                    <p class="bf-desc">ANC 52dB · 45h d'autonomie</p>
+                    <button class="bf-cta" onclick="filterCategory('earbuds')">Explorer →</button>
+                </div>
+            </article>
+
+            <article class="bf-card bf-powernova">
+                <video data-video preload="none" muted loop playsinline webkit-playsinline>
+                    <source src="PowerNova%20L11.mp4" type="video/mp4">
+                </video>
+                <div class="bf-body">
+                    <span class="bf-tag">Nouveau</span>
+                    <h3 class="bf-title">PowerNova L11</h3>
+                </div>
+            </article>
+
+            <article class="bf-card bf-oraimo">
+                <video data-video preload="none" muted loop playsinline webkit-playsinline>
+                    <source src="oraimo%20PowerNova%20L11.mp4" type="video/mp4">
+                </video>
+                <div class="bf-body">
+                    <span class="bf-tag">oraimo</span>
+                    <h3 class="bf-title">Édition oraimo</h3>
+                </div>
+            </article>
+
+            <article class="bf-card bf-boompop">
+                <div class="bf-boompop-posters">
+                    <img src="pubcasque1.jpeg" alt="BoomPop Air — Édition Noir" loading="lazy">
+                    <img src="pubcasque2.jpeg" alt="BoomPop Air — Édition Violet" loading="lazy">
+                </div>
+                <div class="bf-body">
+                    <span class="bf-tag">Édition limitée</span>
+                    <h3 class="bf-title">BoomPop Air.</h3>
+                    <button class="bf-cta" onclick="filterCategory('audio')">Voir →</button>
+                </div>
+            </article>
+        </section>
+
         <section class="ad-break b1">
             <div class="ad-break-content">
                 <h2>La qualité, certifiée.</h2>
                 <p>Des produits testés et approuvés par nos clients.</p>
-            </div>
-        </section>
-
-        <!-- ============================================
-             SPOTLIGHT #1 — PowerNova L11.mp4
-             Placée après la boutique : le visiteur a scrollé,
-             on ravive son désir avec une histoire produit.
-             ============================================ -->
-        <section class="video-feature" aria-label="PowerNova L11">
-            <div class="video-feature-inner">
-                <div class="video-feature-media" data-reveal="scale">
-                    <video data-video preload="none" muted loop playsinline webkit-playsinline>
-                        <source src="PowerNova%20L11.mp4" type="video/mp4">
-                    </video>
-                </div>
-                <div class="video-feature-content">
-                    <span class="video-feature-eyebrow" data-reveal>Nouveau</span>
-                    <h2 class="video-feature-title" data-reveal>PowerNova L11.</h2>
-                    <p class="video-feature-desc" data-reveal>
-                        Une puissance qui tient dans la poche. Chargez plus vite, plus longtemps,
-                        avec une autonomie pensée pour votre quotidien.
-                    </p>
-                    <button class="video-feature-cta" data-reveal onclick="filterCategory('powerbanks')">
-                        Découvrir
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                             stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M5 12h14M13 6l6 6-6 6"/>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============================================
-             SPOTLIGHT #2 — oraimo PowerNova L11.mp4
-             Classe .video-feature--reverse → miroir (vidéo à droite).
-             ============================================ -->
-        <section class="video-feature video-feature--reverse" aria-label="oraimo PowerNova L11">
-            <div class="video-feature-inner">
-                <div class="video-feature-media" data-reveal="scale">
-                    <video data-video preload="none" muted loop playsinline webkit-playsinline>
-                        <source src="oraimo%20PowerNova%20L11.mp4" type="video/mp4">
-                    </video>
-                </div>
-                <div class="video-feature-content">
-                    <span class="video-feature-eyebrow" data-reveal>Édition oraimo</span>
-                    <h2 class="video-feature-title" data-reveal>oraimo PowerNova L11.</h2>
-                    <p class="video-feature-desc" data-reveal>
-                        La signature oraimo dans sa forme la plus pure. Design primé, fiabilité éprouvée,
-                        garantie 12 mois.
-                    </p>
-                    <button class="video-feature-cta" data-reveal onclick="filterCategory('powerbanks')">
-                        Voir la gamme
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                             stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M5 12h14M13 6l6 6-6 6"/>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============================================
-             BOOMPOP AIR — Dual Colorway Showcase
-             DÉPLACÉE ici (avant footer) : le client a vu les produits,
-             il termine par une dernière claque visuelle.
-             Images : pubcasque1.jpeg (noir) + pubcasque2.jpeg (violet)
-             ============================================ -->
-        <section class="boompop" aria-label="BoomPop Air — deux coloris">
-            <div class="boompop-glow boompop-glow--dark"></div>
-            <div class="boompop-glow boompop-glow--purple"></div>
-
-            <div class="boompop-inner">
-                <div class="boompop-head">
-                    <span class="boompop-eyebrow" data-reveal>Édition limitée</span>
-                    <h2 class="boompop-title">
-                        <span data-reveal-word style="--delay:0">BoomPop</span>
-                        <span data-reveal-word style="--delay:1">Air<span class="boompop-dot">.</span></span>
-                    </h2>
-                    <p class="boompop-sub" data-reveal>
-                        Deux coloris. Une même signature sonore.
-                    </p>
-                </div>
-
-                <div class="boompop-grid">
-                    <article class="boompop-card boompop-card--dark"
-                             data-reveal-side="left"
-                             data-boompop-card>
-                        <div class="boompop-media">
-                            <img src="pubcasque1.jpeg"
-                                 alt="BoomPop Air — Édition Noir"
-                                 loading="lazy">
-                        </div>
-                        <div class="boompop-caption">
-                            <div class="boompop-caption-main">
-                                <h3 class="boompop-name">Édition Noir.</h3>
-                                <p class="boompop-tagline">Énergie sans souci.</p>
-                            </div>
-                            <span class="boompop-metric">80h</span>
-                        </div>
-                    </article>
-
-                    <article class="boompop-card boompop-card--purple"
-                             data-reveal-side="right"
-                             data-boompop-card>
-                        <div class="boompop-media">
-                            <img src="pubcasque2.jpeg"
-                                 alt="BoomPop Air — Édition Violet"
-                                 loading="lazy">
-                        </div>
-                        <div class="boompop-caption">
-                            <div class="boompop-caption-main">
-                                <h3 class="boompop-name">Édition Violet.</h3>
-                                <p class="boompop-tagline">Une touche de style.</p>
-                            </div>
-                            <span class="boompop-metric">Style</span>
-                        </div>
-                    </article>
-                </div>
-
-                <div class="boompop-foot" data-reveal>
-                    <button class="boompop-cta" onclick="filterCategory('audio')">
-                        Voir BoomPop Air
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                             stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M5 12h14M13 6l6 6-6 6"/>
-                        </svg>
-                    </button>
-                </div>
             </div>
         </section>
     </main>
@@ -760,6 +675,35 @@
         <span>Une question ?</span>
     </a>
 
+    <!-- ============================================
+         CTA BENTO FINALE — 2×2 dark avant footer
+         ============================================ -->
+    <section class="cta-bento" aria-label="Nos engagements">
+        <div class="cta-bento-inner">
+            <div class="cta-block">
+                <div class="cta-icon">🛡️</div>
+                <h3>Garantie 12 mois</h3>
+                <p>Tous nos produits sont couverts contre les défauts.</p>
+            </div>
+            <div class="cta-block">
+                <div class="cta-icon">🚚</div>
+                <h3>Livraison rapide</h3>
+                <p>Dakar 24h · Régions 48-72h · Retrait sur place.</p>
+            </div>
+            <div class="cta-block">
+                <div class="cta-icon">💳</div>
+                <h3>Paiement flexible</h3>
+                <p>Wave · Orange Money · Cash à la livraison.</p>
+            </div>
+            <div class="cta-block cta-block--green">
+                <div class="cta-icon">💬</div>
+                <h3>Support WhatsApp</h3>
+                <p>7j/7 · Réponse rapide.</p>
+                <a href="#" class="cta-btn" id="cta-whatsapp">Discuter</a>
+            </div>
+        </div>
+    </section>
+
     <footer class="footer">
         <div class="footer-inner">
             <div class="footer-brand">
@@ -795,6 +739,7 @@
     <script src="video-sections.js"></script>
     <script src="boompop.js"></script>
     <script src="apple-ui.js"></script>
+    <script src="cursor.js"></script>
 
     <script>
       (function () {
@@ -843,6 +788,12 @@
             openSearch();
           }
         });
+
+        /* ---------- CTA WHATSAPP link ---------- */
+        const wa = document.getElementById('cta-whatsapp');
+        if (wa) {
+          wa.href = 'https://wa.me/221776853433?text=' + encodeURIComponent('Bonjour, je voudrais des informations.');
+        }
 
         /* ---------- NAV BAR HIDE-ON-SCROLL ---------- */
         const header = document.getElementById('header');
