@@ -19,16 +19,19 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=20241206">
-    <link rel="stylesheet" href="video-sections.css">
-    <link rel="stylesheet" href="boompop.css">
-    <link rel="stylesheet" href="apple-ui.css">
-    <link rel="stylesheet" href="dark-minimal.css">
-    <link rel="stylesheet" href="bento.css">
-    <link rel="stylesheet" href="dark-mode.css">
-    <link rel="stylesheet" href="bento-extras.css">
-    <link rel="stylesheet" href="cursor.css">
+    <link rel="stylesheet" href="ui.css">
 
-    <script src="dark-mode.js"></script>
+    <!-- Anti-flash dark mode : applique le thème AVANT le 1er paint -->
+    <script>
+      (function(){
+        try {
+          var t = localStorage.getItem('diango_theme');
+          if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+          }
+        } catch(e) {}
+      })();
+    </script>
 
     <script>
       console.log('%c[DIANGO TECH] index chargé', 'color:#10B981;font-weight:700;font-size:14px');
@@ -736,10 +739,7 @@
     <script src="products.js?v=20241206"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="app.js?v=20241206"></script>
-    <script src="video-sections.js"></script>
-    <script src="boompop.js"></script>
-    <script src="apple-ui.js"></script>
-    <script src="cursor.js"></script>
+    <script src="ui.js"></script>
 
     <script>
       (function () {
