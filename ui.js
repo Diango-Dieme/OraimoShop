@@ -1,7 +1,7 @@
 /* ============================================================
-   DIANGO TECH — UI JS FUSIONNÉ v5
-   Fusion : dark mode + reveal + vidéos + parallax
-          + magnetic + haptics + badge pulse + iOS mobile
+   DIANGO TECH — UI JS FUSIONNÉ v6
+   - Retire scroll lock, swipe to close, haptics lourds
+   - Garde : dark mode, reveal, vidéos, parallax, magnetic
    ============================================================ */
 (function () {
   'use strict';
@@ -115,12 +115,12 @@
   }
 
   /* ═══════════════════════════════════════════════════════════
-     4. HERO PARALLAX
+     4. HERO PARALLAX (désactivé sur mobile pour perf)
      ═══════════════════════════════════════════════════════════ */
   function initHeroParallax() {
+    if (isMobile) return;
     const hero = document.querySelector('.video-hero');
     if (!hero || reduceMotion) return;
-
     const media = hero.querySelector('.video-hero-media');
     if (!media) return;
 
@@ -146,24 +146,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════
-     5. SCROLL HINT
-     ═══════════════════════════════════════════════════════════ */
-  function initScrollHint() {
-    const hint = document.querySelector('.video-hero-scroll-hint');
-    if (!hint) return;
-
-    let hidden = false;
-    window.addEventListener('scroll', () => {
-      const shouldHide = window.scrollY > 100;
-      if (shouldHide !== hidden) {
-        hidden = shouldHide;
-        hint.classList.toggle('hidden', hidden);
-      }
-    }, { passive: true });
-  }
-
-  /* ═══════════════════════════════════════════════════════════
-     6. MAGNETIC BUTTONS (desktop only)
+     5. MAGNETIC BUTTONS (desktop only)
      ═══════════════════════════════════════════════════════════ */
   function initMagnetic() {
     if (reduceMotion || !isFinePointer) return;
@@ -205,48 +188,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════
-     7. HAPTICS iOS-like
-     ═══════════════════════════════════════════════════════════ */
-  const HAPTIC_MAP = {
-    light:  [10],
-    medium: [18],
-    heavy:  [25],
-    success:[10, 40, 15],
-    warning:[20, 60, 20]
-  };
-
-  function haptic(type = 'light') {
-    if (!('vibrate' in navigator)) return;
-    try { navigator.vibrate(HAPTIC_MAP[type] || HAPTIC_MAP.light); } catch {}
-  }
-
-  function initHaptics() {
-    if (!('vibrate' in navigator)) return;
-
-    const HAPTIC_SELECTORS = [
-      { sel: '.btn-primary, .btn-whatsapp, .btn-campaign, #btn-checkout, #btn-go-to-checkout, #pd-add-to-cart', type: 'heavy' },
-      { sel: '.cat-tile, .bf-cta, .cta-btn, .pay-card, .variant-btn, .glass-btn, .bf-card', type: 'medium' },
-      { sel: '.btn-add, .cart-item-qty button, .g-dot, .c-dot', type: 'light' },
-      { sel: '.whatsapp-float, .video-hero-cta', type: 'medium' }
-    ];
-
-    document.addEventListener('pointerdown', (e) => {
-      for (const { sel, type } of HAPTIC_SELECTORS) {
-        if (e.target.closest(sel)) {
-          haptic(type);
-          return;
-        }
-      }
-    }, { passive: true });
-
-    document.addEventListener('click', (e) => {
-      const delBtn = e.target.closest('[data-act="delete"], .sbtn.del');
-      if (delBtn) haptic('warning');
-    }, { passive: true });
-  }
-
-  /* ═══════════════════════════════════════════════════════════
-     8. CART BADGE PULSE
+     6. CART BADGE PULSE
      ═══════════════════════════════════════════════════════════ */
   function initBadgePulse() {
     const badge = document.getElementById('cart-count');
@@ -266,121 +208,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════
-     9. SCROLL LOCK iOS-friendly
-     ═══════════════════════════════════════════════════════════ */
-  let scrollY = 0;
-  let isLocked = false;
-
-  function lockScroll() {
-    if (isLocked) return;
-    scrollY = window.scrollY || window.pageYOffset || 0;
-    document.body.style.position = 'fixed';
-    document.body.style.top = `-${scrollY}px`;
-    document.body.style.left = '0';
-    document.body.style.right = '0';
-    document.body.style.width = '100%';
-    document.body.classList.add('no-scroll');
-    isLocked = true;
-  }
-
-  function unlockScroll() {
-    if (!isLocked) return;
-    document.body.style.position = '';
-    document.body.style.top = '';
-    document.body.style.left = '';
-    document.body.style.right = '';
-    document.body.style.width = '';
-    document.body.classList.remove('no-scroll');
-    window.scrollTo(0, scrollY);
-    isLocked = false;
-  }
-
-  function initScrollLock() {
-    if (!isMobile) return;
-
-    const checkModals = () => {
-      const anyOpen = document.querySelector('.cart.active, .sheet.active');
-      if (anyOpen) lockScroll();
-      else unlockScroll();
-    };
-
-    const observer = new MutationObserver(checkModals);
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['class']
-    });
-  }
-
-  /* ═══════════════════════════════════════════════════════════
-     10. SWIPE DOWN pour fermer les sheets (iOS-like)
-     ═══════════════════════════════════════════════════════════ */
-  function initSwipeToClose() {
-    if (!isMobile) return;
-
-    const sheets = document.querySelectorAll('.cart, .sheet');
-    sheets.forEach(sheet => {
-      let startY = 0;
-      let currentY = 0;
-      let dragging = false;
-
-      const dragZones = [
-        sheet.querySelector('.grab'),
-        sheet.querySelector('.cart-top'),
-        sheet.querySelector('.sh-head')
-      ].filter(Boolean);
-
-      if (!dragZones.length) return;
-
-      function onStart(e) {
-        if (!sheet.classList.contains('active')) return;
-        dragging = true;
-        startY = e.touches ? e.touches[0].clientY : e.clientY;
-        currentY = startY;
-        sheet.style.transition = 'none';
-      }
-
-      function onMove(e) {
-        if (!dragging) return;
-        currentY = e.touches ? e.touches[0].clientY : e.clientY;
-        const delta = currentY - startY;
-        if (delta > 0) {
-          sheet.style.transform = `translateY(${delta}px)`;
-        }
-      }
-
-      function onEnd() {
-        if (!dragging) return;
-        dragging = false;
-        const delta = currentY - startY;
-        sheet.style.transition = '';
-        sheet.style.transform = '';
-        if (delta > 120) {
-          sheet.classList.remove('active');
-          const overlay = sheet.id === 'cart-drawer'
-            ? document.getElementById('cart-overlay')
-            : sheet.previousElementSibling;
-          if (overlay && overlay.classList.contains('overlay')) {
-            overlay.classList.remove('active');
-          }
-          haptic('light');
-        }
-      }
-
-      dragZones.forEach(zone => {
-        zone.addEventListener('touchstart', onStart, { passive: true });
-        zone.addEventListener('touchmove', onMove, { passive: true });
-        zone.addEventListener('touchend', onEnd, { passive: true });
-        zone.addEventListener('mousedown', onStart);
-        document.addEventListener('mousemove', onMove);
-        document.addEventListener('mouseup', onEnd);
-      });
-    });
-  }
-
-  /* ═══════════════════════════════════════════════════════════
-     11. iOS SAFARI — Fix focus input zoom
+     7. iOS SAFARI — Fix focus input zoom
      ═══════════════════════════════════════════════════════════ */
   function initInputZoomFix() {
     if (!isMobile) return;
@@ -396,21 +224,6 @@
   }
 
   /* ═══════════════════════════════════════════════════════════
-     12. VIEWPORT HEIGHT — corrige barre Safari
-     ═══════════════════════════════════════════════════════════ */
-  function initVH() {
-    if (!isMobile) return;
-
-    const setVH = () => {
-      const vh = window.innerHeight * 0.01;
-      document.documentElement.style.setProperty('--vh', `${vh}px`);
-    };
-    setVH();
-    window.addEventListener('resize', setVH);
-    window.addEventListener('orientationchange', () => setTimeout(setVH, 100));
-  }
-
-  /* ═══════════════════════════════════════════════════════════
      INIT
      ═══════════════════════════════════════════════════════════ */
   function init() {
@@ -418,14 +231,9 @@
     initReveals();
     initVideos();
     initHeroParallax();
-    initScrollHint();
     initMagnetic();
-    initHaptics();
     initBadgePulse();
-    initScrollLock();
-    initSwipeToClose();
     initInputZoomFix();
-    initVH();
   }
 
   if (document.readyState === 'loading') {
