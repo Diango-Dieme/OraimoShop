@@ -1,10 +1,6 @@
 /* ============================================================
-   DIANGO TECH — UI FUSIONNÉ v3
-   Fixes Apple minimal :
-   - Badges & kickers = texte vert pur, SANS bordure, SANS point
-   - Curseur custom supprimé
-   - Pack cards distinctes
-   - Dark mode complet
+   DIANGO TECH — UI FUSIONNÉ v4
+   Fixes boutons dark mode + contrastes
    ============================================================ */
 
 /* ═══════════════════════════════════════════════════════════
@@ -128,7 +124,7 @@ body {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   5. CTA (Apple-style épuré)
+   5. CTA — Apple épuré
    ═══════════════════════════════════════════════════════════ */
 
 .btn-primary,
@@ -139,7 +135,8 @@ body {
 .boompop-cta,
 .cta-btn,
 #pd-add-to-cart,
-#btn-checkout {
+#btn-checkout,
+#btn-go-to-checkout {
   position: relative;
   border-radius: 999px !important;
   font-weight: 600 !important;
@@ -162,15 +159,19 @@ body {
 .boompop-cta:active,
 .cta-btn:active,
 #pd-add-to-cart:active,
-#btn-checkout:active {
+#btn-checkout:active,
+#btn-go-to-checkout:active {
   transform: scale(0.96) !important;
   transition-duration: 80ms !important;
   filter: brightness(0.94);
 }
 
+/* Hover (light) */
 .btn-primary:hover,
 .btn-whatsapp:hover,
-.btn-campaign:hover {
+.btn-campaign:hover,
+#btn-go-to-checkout:hover,
+#btn-checkout:hover {
   background: #00D26A !important;
   color: #000 !important;
 }
@@ -270,7 +271,7 @@ body {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   9. MOBILE BAR (Dynamic Island)
+   9. MOBILE BAR
    ═══════════════════════════════════════════════════════════ */
 
 .mobile-bar {
@@ -355,7 +356,7 @@ body {
     0 12px 28px rgba(10, 10, 10, 0.12) !important;
 }
 
-/* ---- PACK CARDS distinctes ---- */
+/* Pack cards */
 .product-card.pack-card {
   background: linear-gradient(160deg, #0A0A0A 0%, #161616 100%) !important;
   border: 1px solid rgba(0, 210, 106, 0.25) !important;
@@ -410,8 +411,7 @@ body {
 }
 
 /* ============================================================
-   BADGES PRODUIT — APPLE MINIMAL
-   Texte vert pur · AUCUNE bordure · AUCUN point · AUCUN fond
+   BADGES PRODUIT — APPLE MINIMAL (texte vert pur)
    ============================================================ */
 .product-badge {
   background: transparent !important;
@@ -427,8 +427,6 @@ body {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-
-/* Pack card : le badge reste vert pur (pas de fond, pas de bordure) */
 .product-card.pack-card .product-badge {
   background: transparent !important;
   color: #00D26A !important;
@@ -436,7 +434,7 @@ body {
   box-shadow: none !important;
 }
 
-/* ---- Bouton + rond ---- */
+/* Bouton + */
 .btn-add {
   background: #0A0A0A !important;
   color: #FFFFFF !important;
@@ -829,7 +827,7 @@ button:disabled {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   19. KICKERS — TEXTE VERT PUR (sans point, sans bordure)
+   19. KICKERS — TEXTE VERT PUR
    ═══════════════════════════════════════════════════════════ */
 
 .section-title,
@@ -950,7 +948,6 @@ button:disabled {
   align-items: flex-start;
 }
 
-/* BF-TAG : TEXTE VERT PUR (sans bordure, sans fond) */
 .bf-tag {
   display: inline-block;
   padding: 0;
@@ -1034,7 +1031,7 @@ button:disabled {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   21. CTA BENTO (finale avant footer)
+   21. CTA BENTO
    ═══════════════════════════════════════════════════════════ */
 
 .cta-bento {
@@ -1128,7 +1125,7 @@ button:disabled {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   22. DARK MODE (complet)
+   22. DARK MODE (complet + FIX BOUTONS)
    ═══════════════════════════════════════════════════════════ */
 
 [data-theme="dark"] {
@@ -1183,6 +1180,91 @@ button:disabled {
 }
 [data-theme="dark"] .glass-btn:hover {
   background: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* ============================================================
+   FIX BOUTONS DARK MODE
+   Tous les CTA noirs en light → VERT en dark
+   ============================================================ */
+
+/* CTA par défaut : noirs sur fond clair → VERTS en dark */
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .btn-campaign,
+[data-theme="dark"] #btn-go-to-checkout,
+[data-theme="dark"] #pd-add-to-cart,
+[data-theme="dark"] .btn-whatsapp,
+[data-theme="dark"] #btn-checkout,
+[data-theme="dark"] .video-feature-cta {
+  background: #00D26A !important;
+  color: #000 !important;
+  border: 1px solid #00D26A !important;
+  box-shadow: none !important;
+}
+
+/* Hover en dark : plus lumineux */
+[data-theme="dark"] .btn-primary:hover,
+[data-theme="dark"] .btn-campaign:hover,
+[data-theme="dark"] #btn-go-to-checkout:hover,
+[data-theme="dark"] #pd-add-to-cart:hover,
+[data-theme="dark"] .btn-whatsapp:hover,
+[data-theme="dark"] #btn-checkout:hover,
+[data-theme="dark"] .video-feature-cta:hover {
+  background: #FFFFFF !important;
+  color: #000 !important;
+  border-color: #FFFFFF !important;
+}
+
+/* Textes dans les CTA dark */
+[data-theme="dark"] .btn-primary *,
+[data-theme="dark"] .btn-campaign *,
+[data-theme="dark"] #btn-go-to-checkout *,
+[data-theme="dark"] #pd-add-to-cart *,
+[data-theme="dark"] .btn-whatsapp *,
+[data-theme="dark"] #btn-checkout *,
+[data-theme="dark"] .video-feature-cta * {
+  color: inherit !important;
+}
+
+/* SVG dans les CTA dark */
+[data-theme="dark"] .btn-primary svg,
+[data-theme="dark"] .btn-campaign svg,
+[data-theme="dark"] #btn-go-to-checkout svg,
+[data-theme="dark"] #pd-add-to-cart svg,
+[data-theme="dark"] .btn-whatsapp svg,
+[data-theme="dark"] #btn-checkout svg {
+  stroke: currentColor !important;
+  fill: currentColor !important;
+}
+
+/* Bento CTA "Explorer" et "Voir" (bf-cta) en dark */
+[data-theme="dark"] .bf-cta {
+  background: #00D26A !important;
+  color: #000 !important;
+  border: 1px solid #00D26A !important;
+}
+[data-theme="dark"] .bf-cta:hover {
+  background: #FFFFFF !important;
+  color: #000 !important;
+  border-color: #FFFFFF !important;
+}
+
+/* Video hero CTA en dark (il est déjà blanc) */
+[data-theme="dark"] .video-hero-cta {
+  background: #FFFFFF !important;
+  color: #0A0A0A !important;
+}
+[data-theme="dark"] .video-hero-cta:hover {
+  background: #00D26A !important;
+  color: #000 !important;
+}
+
+/* CTA green block (Discuter) : garde son style */
+[data-theme="dark"] .cta-block--green .cta-btn {
+  background: #000 !important;
+  color: #FFFFFF !important;
+}
+[data-theme="dark"] .cta-block--green .cta-btn:hover {
+  background: #161616 !important;
 }
 
 [data-theme="dark"] .search-wrapper {
@@ -1270,7 +1352,6 @@ button:disabled {
   color: #00D26A !important;
 }
 
-/* Badge dark : texte VERT PUR sur transparent (Apple minimal) */
 [data-theme="dark"] .product-badge {
   background: transparent !important;
   color: #00D26A !important;
@@ -1514,11 +1595,8 @@ button:disabled {
 
 /* ═══════════════════════════════════════════════════════════
    23. CURSEUR CUSTOM SUPPRIMÉ
-   Le curseur système (flèche) est restauré partout.
    ═══════════════════════════════════════════════════════════ */
 
-/* Force le curseur natif partout, y compris si un ancien
-   fichier avait laissé traîner un `cursor: none` */
 html,
 html body,
 html a,
@@ -1554,8 +1632,6 @@ html textarea {
   cursor: text;
 }
 html:not(.has-custom-cursor) { cursor: auto; }
-
-/* Au cas où un vieux .cursor-dot traîne dans le DOM */
 .cursor-dot { display: none !important; }
 
 /* ═══════════════════════════════════════════════════════════
