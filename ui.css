@@ -1887,3 +1887,86 @@ html input[type="text"], html input[type="tel"], html input[type="search"], html
     border: 1.5px solid #0A0A0A !important;
   }
 }
+/* ═══════════════════════════════════════════════════════════
+   FIX FINAL — Header dark = NOIR PUR
+   Override toutes les couches (.header, .header-inner, .header-row)
+   avec spécificité maximale. À garder tout en bas du fichier.
+   ═══════════════════════════════════════════════════════════ */
+
+/* 1. Le conteneur .header : noir pur, zéro transparence */
+html[data-theme="dark"] body .header,
+html[data-theme="dark"] body header.header,
+html[data-theme="dark"] body #header,
+html[data-theme="dark"] #header,
+html[data-theme="dark"] .header {
+  background: #000000 !important;
+  background-color: #000000 !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+/* 2. Les couches internes (.header-inner, .header-row) : noir pur aussi */
+html[data-theme="dark"] body .header-inner,
+html[data-theme="dark"] body .header-row,
+html[data-theme="dark"] body .header .header-inner,
+html[data-theme="dark"] body .header .header-row,
+html[data-theme="dark"] body header .header-inner,
+html[data-theme="dark"] body header .header-row,
+html[data-theme="dark"] .header-inner,
+html[data-theme="dark"] .header-row {
+  background: #000000 !important;
+  background-color: #000000 !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+
+/* 3. Le brand (logo + nom) : texte blanc, fond transparent */
+html[data-theme="dark"] body .header .brand,
+html[data-theme="dark"] body .header .brand-text,
+html[data-theme="dark"] .header .brand,
+html[data-theme="dark"] .header .brand-text {
+  color: #FFFFFF !important;
+  background: transparent !important;
+  text-decoration: none !important;
+}
+
+html[data-theme="dark"] body .header .brand-dot,
+html[data-theme="dark"] .header .brand-dot {
+  color: #00D26A !important;
+}
+
+/* 4. Si le brand contient une balise <img> (logo image) */
+html[data-theme="dark"] body .header .brand-logo,
+html[data-theme="dark"] .header .brand-logo {
+  background: transparent !important;
+}
+
+/* 5. Boutons du header : garder fond gris foncé, icônes blanches */
+html[data-theme="dark"] body .header .glass-btn,
+html[data-theme="dark"] body .header .icon-btn,
+html[data-theme="dark"] .header .glass-btn,
+html[data-theme="dark"] .header .icon-btn {
+  background: #1A1A1A !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] body .header .glass-btn svg,
+html[data-theme="dark"] .header .glass-btn svg {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+  fill: none !important;
+}
+
+html[data-theme="dark"] body .header .glass-btn:hover,
+html[data-theme="dark"] .header .glass-btn:hover {
+  background: #242424 !important;
+}
