@@ -1,7 +1,9 @@
 /* ============================================================
-   DIANGO TECH — UI JS FUSIONNÉ
-   Fusion de : cursor + dark-mode (toggle) + reveal + hero parallax
-             + magnetic + haptics + badge pulse
+   DIANGO TECH — UI JS FUSIONNÉ v3
+   - Dark mode toggle
+   - Reveal + vidéos + hero parallax
+   - Magnetic + haptics + badge pulse
+   - CURSEUR CUSTOM SUPPRIMÉ (souris système restaurée)
    ============================================================ */
 (function () {
   'use strict';
@@ -10,8 +12,7 @@
   const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   /* ═══════════════════════════════════════════════════════════
-     1. DARK MODE — Toggle + icon
-     (l'init du thème est fait en inline dans le <head> pour éviter le flash)
+     1. DARK MODE
      ═══════════════════════════════════════════════════════════ */
   function initDarkMode() {
     const STORAGE_KEY = 'diango_theme';
@@ -34,10 +35,8 @@
       if (meta) meta.setAttribute('content', theme === 'dark' ? '#0A0A0A' : '#F5F4F0');
     }
 
-    // Sync icon avec l'état actuel
     updateIcon(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
 
-    // Bind toggle
     const btn = document.getElementById('btn-theme');
     if (btn) {
       btn.addEventListener('click', () => {
@@ -48,7 +47,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════
-     2. REVEAL (IntersectionObserver)
+     2. REVEAL
      ═══════════════════════════════════════════════════════════ */
   function initReveals() {
     const els = document.querySelectorAll('[data-reveal], [data-reveal-word]');
@@ -75,7 +74,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════
-     3. VIDÉOS — Lazy load + autoplay intelligent
+     3. VIDÉOS — Lazy + autoplay intelligent
      ═══════════════════════════════════════════════════════════ */
   function initVideos() {
     const videos = document.querySelectorAll('video[data-video]');
@@ -117,7 +116,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════
-     4. HERO PARALLAX — zoom-out progressif
+     4. HERO PARALLAX
      ═══════════════════════════════════════════════════════════ */
   function initHeroParallax() {
     const hero = document.querySelector('.video-hero');
@@ -148,7 +147,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════
-     5. SCROLL HINT — s'efface au scroll
+     5. SCROLL HINT
      ═══════════════════════════════════════════════════════════ */
   function initScrollHint() {
     const hint = document.querySelector('.video-hero-scroll-hint');
@@ -165,86 +164,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════
-     6. CURSOR CUSTOM (desktop only)
-     ═══════════════════════════════════════════════════════════ */
-  function initCursor() {
-    if (!isFinePointer || reduceMotion) return;
-
-    const INTERACTIVE = [
-      'a', 'button', '[role="button"]', '[onclick]',
-      '.cat-tile', '.product-card', '.bf-card', '.bf-cta',
-      '.cta-block', '.cta-btn', '.pay-card',
-      '.variant-btn', '.g-dot', '.c-dot'
-    ].join(',');
-
-    const TEXT_INPUTS = 'input, textarea, select, [contenteditable]';
-
-    const dot = document.createElement('div');
-    dot.className = 'cursor-dot';
-    dot.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(dot);
-
-    document.documentElement.classList.add('has-custom-cursor');
-
-    let mouseX = -100, mouseY = -100;
-    let dotX = -100, dotY = -100;
-    let raf = null;
-    let isVisible = false;
-
-    function animate() {
-      dotX += (mouseX - dotX) * 0.28;
-      dotY += (mouseY - dotY) * 0.28;
-      dot.style.transform = `translate3d(${dotX}px, ${dotY}px, 0) translate(-50%, -50%)`;
-      if (Math.abs(mouseX - dotX) > 0.1 || Math.abs(mouseY - dotY) > 0.1) {
-        raf = requestAnimationFrame(animate);
-      } else {
-        raf = null;
-      }
-    }
-    function schedule() {
-      if (!raf) raf = requestAnimationFrame(animate);
-    }
-
-    document.addEventListener('mousemove', (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-
-      if (!isVisible) {
-        isVisible = true;
-        dotX = mouseX;
-        dotY = mouseY;
-        dot.classList.add('is-visible');
-      }
-
-      const target = e.target;
-      const isInteractive = target.closest(INTERACTIVE);
-      const isText = target.closest(TEXT_INPUTS);
-
-      dot.classList.toggle('is-hover', !!isInteractive && !isText);
-      dot.classList.toggle('is-text', !!isText);
-
-      schedule();
-    }, { passive: true });
-
-    document.addEventListener('mouseleave', () => {
-      dot.classList.remove('is-visible');
-      isVisible = false;
-    });
-    document.addEventListener('mouseenter', () => {
-      if (!isVisible) {
-        dot.classList.add('is-visible');
-        isVisible = true;
-      }
-    });
-
-    document.addEventListener('mousedown', () => dot.classList.add('is-hidden'));
-    document.addEventListener('mouseup', () => dot.classList.remove('is-hidden'));
-    document.addEventListener('keydown', () => dot.classList.add('is-hidden'));
-    document.addEventListener('mousemove', () => dot.classList.remove('is-hidden'), { passive: true });
-  }
-
-  /* ═══════════════════════════════════════════════════════════
-     7. MAGNETIC BUTTONS (desktop only)
+     6. MAGNETIC BUTTONS (desktop only)
      ═══════════════════════════════════════════════════════════ */
   function initMagnetic() {
     if (reduceMotion || !isFinePointer) return;
@@ -286,7 +206,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════
-     8. HAPTICS (mobile vibration)
+     7. HAPTICS
      ═══════════════════════════════════════════════════════════ */
   function initHaptics() {
     if (!('vibrate' in navigator)) return;
@@ -308,7 +228,7 @@
   }
 
   /* ═══════════════════════════════════════════════════════════
-     9. CART BADGE PULSE
+     8. CART BADGE PULSE
      ═══════════════════════════════════════════════════════════ */
   function initBadgePulse() {
     const badge = document.getElementById('cart-count');
@@ -336,10 +256,10 @@
     initVideos();
     initHeroParallax();
     initScrollHint();
-    initCursor();
     initMagnetic();
     initHaptics();
     initBadgePulse();
+    // Curseur custom SUPPRIMÉ → curseur système actif
   }
 
   if (document.readyState === 'loading') {
